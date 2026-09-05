@@ -19,10 +19,13 @@ if (!empty($searchQuery)) {
             SELECT j.*, u.full_name AS customer_name
             FROM job_cards j
             JOIN users u ON j.customer_id = u.user_id
-            WHERE j.job_id = :query OR j.serial_number = :query
+            WHERE j.job_id = :job_id OR j.serial_number = :serial_num
             LIMIT 1
         ");
-        $stmt->execute([':query' => $searchQuery]);
+        $stmt->execute([
+            ':job_id'      => $searchQuery,
+            ':serial_num'  => $searchQuery
+        ]);
         $searchedJob = $stmt->fetch();
 
         if (!$searchedJob) {
