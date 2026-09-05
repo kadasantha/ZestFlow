@@ -1,0 +1,251 @@
+<?php
+/**
+ * ZestFlow - Public Landing Page & Live Repair Tracker
+ */
+
+require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/auth.php';
+
+$searchQuery = trim($_GET['job_query'] ?? '');
+$searchedJob = null;
+$searchError = '';
+
+if (!empty($searchQuery)) {
+    try {
+        $db = Database::getConnection();
+        $stmt = $db->prepare("
+            SELECT j.*, u.full_name AS customer_name
+            FROM job_cards j
+            JOIN users u ON j.customer_id = u.user_id
+            WHERE j.job_id = :query OR j.serial_number = :query
+            LIMIT 1
+        ");
+        $stmt->execute([':query' => $searchQuery]);
+        $searchedJob = $stmt->fetch();
+
+        if (!$searchedJob) {
+            $searchError = "No repair record found matching '<strong>" . sanitize($searchQuery) . "</strong>'. Please check your Job ID or Serial Number.";
+        }
+    } catch (PDOException $e) {
+        $searchError = "Database search error: " . $e->getMessage();
+    }
+}
+
+$pageTitle = "Hardware Sales & 5-Stage Repair Tracking";
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<!-- Hero Section -->
+<section style="position: relative; padding: 4.5rem 0 3.5rem 0; overflow: hidden;">
+    <div class="container" style="text-align: center; max-width: 880px;">
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1rem; border-radius: var(--radius-full); background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.25); margin-bottom: 1.5rem;" class="animate-fade-in">
+            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00D2FF; box-shadow: 0 0 10px #00D2FF;"></span>
+            <span style="font-size: 0.85rem; font-weight: 600; color: #38BDF8; letter-spacing: 0.05em; text-transform: uppercase;">
+                Transparent 5-Stage Hardware Care
+            </span>
+        </div>
+
+        <h1 style="font-size: 3.2rem; margin-bottom: 1.25rem; letter-spacing: -0.03em;">
+            Precision Hardware Repairs, <br>
+            <span class="gradient-text">Tracked in Real-Time</span>.
+        </h1>
+
+        <p style="font-size: 1.15rem; color: var(--text-secondary); max-width: 680px; margin: 0 auto 2.5rem auto; line-height: 1.7;">
+            Experience complete transparency with real-time diagnostic updates, transparent parts pricing, and instant online quote approvals.
+        </p>
+
+        <!-- Quick Action Buttons -->
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+            <a href="#tracker" class="btn btn-primary btn-lg">
+                🔍 Track Repair Status
+            </a>
+            <?php if (is_logged_in()): ?>
+                <a href="<?= BASE_URL ?>/customer/book-appointment.php" class="btn btn-accent btn-lg">
+                    📅 Book Service Appointment
+                </a>
+            <?php else: ?>
+                <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-outline btn-lg">
+                    ⚡ Register Account
+                </a>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<!-- Live Repair Search & Tracker Widget Section -->
+<section id="tracker" style="padding: 2.5rem 0 4rem 0;">
+    <div class="container" style="max-width: 960px;">
+        <div class="card animate-fade-in" style="padding: 2.5rem; border-color: rgba(0, 210, 255, 0.3); box-shadow: 0 15px 40px -10px rgba(0,0,0,0.6);">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.75rem; margin-bottom: 0.5rem;">
+                    Live Repair <span class="gradient-text">Status Tracker</span>
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                    Enter your <strong>Job ID</strong> (e.g. <code>JOB-20260901-0001</code>) or <strong>Device Serial Number</strong>
+                </p>
+            </div>
+
+            <!-- Search Form -->
+            <form action="<?= BASE_URL ?>/index.php#tracker" method="GET" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; gap: 0.75rem; max-width: 640px; margin: 0 auto;">
+                    <input type="text" name="job_query" class="form-control" placeholder="e.g. JOB-20260901-0001 or SN-DELL-8849201" value="<?= sanitize($searchQuery) ?>" required style="font-size: 1.05rem; padding: 0.85rem 1.25rem;">
+                    <button type="submit" class="btn btn-primary" style="padding: 0 1.75rem;">
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <?php if (!empty($searchError)): ?>
+                <div class="alert alert-warning" style="max-width: 640px; margin: 0 auto;">
+                    <span class="alert-icon">⚠</span>
+                    <span class="alert-text"><?= $searchError ?></span>
+                </div>
+            <?php endif; ?>
+
+            <!-- Searched Job Result Card -->
+            <?php if ($searchedJob): ?>
+                <?php
+                    $stages = ['Received', 'Diagnostic', 'Awaiting Approval', 'In-Repair', 'Ready for Pickup'];
+                    $currentStatus = $searchedJob['status'];
+                    $currentIndex = array_search($currentStatus, $stages);
+                    if ($currentIndex === false) {
+                        $currentIndex = ($currentStatus === 'Completed') ? 5 : 0;
+                    }
+                    $progressPct = min(100, max(0, ($currentIndex / 4) * 100));
+                ?>
+                <div style="margin-top: 2rem; padding: 2rem; background: rgba(9, 13, 22, 0.75); border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">
+                                Job Card Reference
+                            </span>
+                            <h4 style="font-size: 1.4rem; color: #FFF; font-family: var(--font-mono); margin-top: 0.2rem;">
+                                <?= sanitize($searchedJob['job_id']) ?>
+                            </h4>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                Device: <strong><?= sanitize($searchedJob['device_brand']) ?> <?= sanitize($searchedJob['device_model']) ?></strong> (<?= sanitize($searchedJob['device_type']) ?>)
+                            </div>
+                        </div>
+                        <div>
+                            <?= get_job_status_badge($searchedJob['status']) ?>
+                        </div>
+                    </div>
+
+                    <!-- 5-Stage Tracker Visualizer -->
+                    <div class="repair-tracker">
+                        <div class="tracker-line">
+                            <div class="tracker-line-progress" style="width: <?= $progressPct ?>%;"></div>
+                        </div>
+                        
+                        <div class="tracker-step <?= $currentIndex >= 0 ? ($currentIndex == 0 ? 'active' : 'completed') : '' ?>">
+                            <div class="tracker-icon">📥</div>
+                            <span class="tracker-label">1. Received</span>
+                        </div>
+                        <div class="tracker-step <?= $currentIndex >= 1 ? ($currentIndex == 1 ? 'active' : 'completed') : '' ?>">
+                            <div class="tracker-icon">🔬</div>
+                            <span class="tracker-label">2. Diagnostic</span>
+                        </div>
+                        <div class="tracker-step <?= $currentIndex >= 2 ? ($currentIndex == 2 ? 'active' : 'completed') : '' ?>">
+                            <div class="tracker-icon">📋</div>
+                            <span class="tracker-label">3. Approval</span>
+                        </div>
+                        <div class="tracker-step <?= $currentIndex >= 3 ? ($currentIndex == 3 ? 'active' : 'completed') : '' ?>">
+                            <div class="tracker-icon">⚙️</div>
+                            <span class="tracker-label">4. In-Repair</span>
+                        </div>
+                        <div class="tracker-step <?= $currentIndex >= 4 ? 'completed' : '' ?>">
+                            <div class="tracker-icon">✅</div>
+                            <span class="tracker-label">5. Ready</span>
+                        </div>
+                    </div>
+
+                    <!-- Job Diagnostic & Quote Information -->
+                    <div class="grid grid-cols-2" style="gap: 1.25rem; margin-top: 2rem;">
+                        <div style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+                            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Reported Issue</span>
+                            <p style="font-size: 0.9rem; color: var(--text-primary); margin-top: 0.25rem;">
+                                <?= sanitize($searchedJob['reported_issue']) ?>
+                            </p>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+                            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Technician Diagnostic Notes</span>
+                            <p style="font-size: 0.9rem; color: var(--text-primary); margin-top: 0.25rem;">
+                                <?= !empty($searchedJob['diagnostic_notes']) ? sanitize($searchedJob['diagnostic_notes']) : 'Diagnosis in progress by service technician.' ?>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
+                        <div>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Intake Timestamp:</span>
+                            <strong style="font-size: 0.85rem; color: #FFF; margin-left: 0.35rem;"><?= format_datetime($searchedJob['received_at']) ?></strong>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Estimated Cost:</span>
+                            <strong style="font-size: 1.1rem; color: var(--primary); margin-left: 0.35rem;">
+                                <?= $searchedJob['estimated_cost'] ? format_currency($searchedJob['estimated_cost']) : 'Calculating...' ?>
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<!-- 5-Stage Repair Process Section -->
+<section id="services" style="padding: 3.5rem 0; background: rgba(16, 22, 38, 0.4); border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass);">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary);">
+                Standard Operating Procedure
+            </span>
+            <h2 style="margin-top: 0.4rem;">The ZestFlow <span class="gradient-text">5-Stage Repair Workflow</span></h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0 auto;">
+                Every device brought into our workshop passes through rigorous quality checkpoints
+            </p>
+        </div>
+
+        <div class="grid grid-cols-5" style="gap: 1.25rem;">
+            <div class="card" style="padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">📥</div>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">1. Intake</h4>
+                <p style="font-size: 0.825rem; color: var(--text-secondary);">
+                    Physical inspection, serial logging, and issue registration into system.
+                </p>
+            </div>
+            <div class="card" style="padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">🔬</div>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">2. Diagnostic</h4>
+                <p style="font-size: 0.825rem; color: var(--text-secondary);">
+                    Component-level stress testing, teardown, and root cause diagnosis.
+                </p>
+            </div>
+            <div class="card" style="padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">📋</div>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">3. Quote Approval</h4>
+                <p style="font-size: 0.825rem; color: var(--text-secondary);">
+                    Transparent parts breakdown &amp; labor quote sent for client approval.
+                </p>
+            </div>
+            <div class="card" style="padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">⚙️</div>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">4. In-Repair</h4>
+                <p style="font-size: 0.825rem; color: var(--text-secondary);">
+                    OEM replacement parts installation, ultrasonic cleaning &amp; soldering.
+                </p>
+            </div>
+            <div class="card" style="padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.75rem;">✅</div>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">5. Ready for Pickup</h4>
+                <p style="font-size: 0.825rem; color: var(--text-secondary);">
+                    Final QA benchmark, invoice generated, and customer notified.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

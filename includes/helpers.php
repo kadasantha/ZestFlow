@@ -1,0 +1,188 @@
+<?php
+/**
+ * ZestFlow - Global Helper Functions
+ * 
+ * General utility functions for string sanitization, flash messages,
+ * currency/date formatting, and UI status badges.
+ */
+
+require_once __DIR__ . '/../config/config.php';
+
+/**
+ * Clean and sanitize string for HTML output (XSS protection)
+ */
+function sanitize(?string $data): string {
+    if ($data === null) return '';
+    return htmlspecialchars(trim($data), ENT_QUOTES, 'UTF-8');
+}
+
+/**
+ * Format monetary amount with currency symbol
+ */
+function format_currency(float|int|string $amount): string {
+    $num = (float)$amount;
+    return CURRENCY_SYMBOL . number_format($num, 2);
+}
+
+/**
+ * Format datetime into user-friendly format
+ */
+function format_datetime(?string $datetime, string $format = 'M d, Y h:i A'): string {
+    if (!$datetime) return 'N/A';
+    try {
+        $dt = new DateTime($datetime);
+        return $dt->format($format);
+    } catch (Exception $e) {
+        return $datetime;
+    }
+}
+
+/**
+ * Format date only
+ */
+function format_date(?string $date, string $format = 'M d, Y'): string {
+    if (!$date) return 'N/A';
+    try {
+        $dt = new DateTime($date);
+        return $dt->format($format);
+    } catch (Exception $e) {
+        return $date;
+    }
+}
+
+/**
+ * Set a session flash message
+ */
+function set_flash_message(string $type, string $message): void {
+    if (!isset($_SESSION['flash_messages'])) {
+        $_SESSION['flash_messages'] = [];
+    }
+    $_SESSION['flash_messages'][] = [
+        'type' => $type, // 'success', 'danger', 'warning', 'info'
+        'message' => $message
+    ];
+}
+
+/**
+ * Get and clear flash messages from session
+ */
+function get_flash_messages(): array {
+    if (!isset($_SESSION['flash_messages']) || empty($_SESSION['flash_messages'])) {
+        return [];
+    }
+    $messages = $_SESSION['flash_messages'];
+    unset($_SESSION['flash_messages']);
+    return $messages;
+}
+
+/**
+ * Render Flash Messages as Dismissible Alert Badges
+ */
+function render_flash_messages(): string {
+    $messages = get_flash_messages();
+    if (empty($messages)) return '';
+
+    $html = '<div class="flash-messages-container" style="margin-bottom: 1.5rem;">';
+    foreach ($messages as $msg) {
+        $type = sanitize($msg['type']);
+        $text = sanitize($msg['message']);
+        $icon = match($type) {
+            'success' => '✓',
+            'danger'  => '✕',
+            'warning' => '⚠',
+            default   => 'ℹ'
+        };
+        $html .= sprintf(
+            '<div class="alert alert-%s">
+                <span class="alert-icon">%s</span>
+                <span class="alert-text">%s</span>
+                <button type="button" class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+            </div>',
+            $type,
+            $icon,
+            $text
+        );
+    }
+    $html .= '</div>';
+    return $html;
+}
+
+/**
+ * Generate HTML Status Badge for Job Cards
+ */
+function get_job_status_badge(string $status): string {
+    $badgeClass = match($status) {
+        'Received'          => 'badge-secondary',
+        'Diagnostic'        => 'badge-warning',
+        'Awaiting Approval' => 'badge-info',
+        'In-Repair'         => 'badge-primary',
+        'Ready for Pickup'  => 'badge-success',
+        'Completed'         => 'badge-dark',
+        'Cancelled'         => 'badge-danger',
+        default             => 'badge-secondary'
+    };
+
+    return sprintf(
+        '<span class="badge %s"><span class="badge-dot"></span>%s</span>',
+        $badgeClass,
+        sanitize($status)
+    );
+}
+
+/**
+ * Generate HTML Status Badge for Appointments
+ */
+function get_appointment_status_badge(string $status): string {
+    $badgeClass = match($status) {
+        'Pending'   => 'badge-warning',
+        'Confirmed' => 'badge-info',
+        'Completed' => 'badge-success',
+        'Cancelled' => 'badge-danger',
+        default     => 'badge-secondary'
+    };
+
+    return sprintf(
+        '<span class="badge %s"><span class="badge-dot"></span>%s</span>',
+        $badgeClass,
+        sanitize($status)
+    );
+}
+
+/**
+ * Generate HTML Status Badge for Invoices
+ */
+function get_invoice_status_badge(string $status): string {
+    $badgeClass = match($status) {
+        'Paid'      => 'badge-success',
+        'Unpaid'    => 'badge-danger',
+        'Partial'   => 'badge-warning',
+        'Cancelled' => 'badge-dark',
+        default     => 'badge-secondary'
+    };
+
+    return sprintf(
+        '<span class="badge %s"><span class="badge-dot"></span>%s</span>',
+        $badgeClass,
+        sanitize($status)
+    );
+}
+
+/**
+ * Safe redirect helper
+ */
+function redirect(string $path): void {
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        header("Location: " . $path);
+    } else {
+        header("Location: " . BASE_URL . '/' . ltrim($path, '/'));
+    }
+    exit;
+}
+
+/**
+ * Check if the current page URL matches the given path (for active nav links)
+ */
+function is_active_route(string $route): string {
+    $currentUri = $_SERVER['REQUEST_URI'] ?? '';
+    return (strpos($currentUri, $route) !== false) ? 'active' : '';
+}
