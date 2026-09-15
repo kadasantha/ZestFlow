@@ -186,3 +186,54 @@ function is_active_route(string $route): string {
     $currentUri = $_SERVER['REQUEST_URI'] ?? '';
     return (strpos($currentUri, $route) !== false) ? 'active' : '';
 }
+
+/**
+ * Generate a unique reference ID in the app's PREFIX-YYYYMMDD-XXXX format
+ * (e.g. JOB-20260914-A1B2, ORD-20260914-C3D4)
+ */
+function generate_reference_id(string $prefix): string {
+    $datePrefix = strtoupper($prefix) . '-' . date('Ymd') . '-';
+    $randomSuffix = strtoupper(bin2hex(random_bytes(2)));
+    return $datePrefix . $randomSuffix;
+}
+
+/**
+ * Generate HTML Status Badge for Shop Orders
+ */
+function get_order_status_badge(string $status): string {
+    $badgeClass = match($status) {
+        'Pending'          => 'badge-warning',
+        'Processing'       => 'badge-info',
+        'Ready for Pickup' => 'badge-primary',
+        'Shipped'          => 'badge-primary',
+        'Delivered'        => 'badge-success',
+        'Completed'        => 'badge-dark',
+        'Cancelled'        => 'badge-danger',
+        default            => 'badge-secondary'
+    };
+
+    return sprintf(
+        '<span class="badge %s"><span class="badge-dot"></span>%s</span>',
+        $badgeClass,
+        sanitize($status)
+    );
+}
+
+/**
+ * Generate HTML Status Badge for Technician Payout Requests
+ */
+function get_payout_status_badge(string $status): string {
+    $badgeClass = match($status) {
+        'Pending'  => 'badge-warning',
+        'Approved' => 'badge-info',
+        'Paid'     => 'badge-success',
+        'Rejected' => 'badge-danger',
+        default    => 'badge-secondary'
+    };
+
+    return sprintf(
+        '<span class="badge %s"><span class="badge-dot"></span>%s</span>',
+        $badgeClass,
+        sanitize($status)
+    );
+}

@@ -36,43 +36,125 @@ if (!empty($searchQuery)) {
     }
 }
 
+$featuredProducts = Database::getConnection()->query("SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC LIMIT 4")->fetchAll();
+
 $pageTitle = "Hardware Sales & 5-Stage Repair Tracking";
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <!-- Hero Section -->
-<section style="position: relative; padding: 4.5rem 0 3.5rem 0; overflow: hidden;">
-    <div class="container" style="text-align: center; max-width: 880px;">
-        <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1rem; border-radius: var(--radius-full); background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.25); margin-bottom: 1.5rem;" class="animate-fade-in">
-            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00D2FF; box-shadow: 0 0 10px #00D2FF;"></span>
-            <span style="font-size: 0.85rem; font-weight: 600; color: #38BDF8; letter-spacing: 0.05em; text-transform: uppercase;">
-                Transparent 5-Stage Hardware Care
-            </span>
-        </div>
+<section class="hero-section">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
 
-        <h1 style="font-size: 3.2rem; margin-bottom: 1.25rem; letter-spacing: -0.03em;">
-            Precision Hardware Repairs, <br>
-            <span class="gradient-text">Tracked in Real-Time</span>.
-        </h1>
+    <div class="container">
+        <div class="hero-layout">
+            <!-- Left: Copy & CTAs -->
+            <div class="animate-fade-in">
+                <div class="hero-eyebrow">
+                    <span class="hero-eyebrow-dot"></span>
+                    <span class="hero-eyebrow-text">Shop &amp; Repair, All in One Place</span>
+                </div>
 
-        <p style="font-size: 1.15rem; color: var(--text-secondary); max-width: 680px; margin: 0 auto 2.5rem auto; line-height: 1.7;">
-            Experience complete transparency with real-time diagnostic updates, transparent parts pricing, and instant online quote approvals.
-        </p>
+                <h1 class="hero-title">
+                    Premium Hardware, <span class="gradient-text">Repaired &amp; Sold</span> with Total Transparency.
+                </h1>
 
-        <!-- Quick Action Buttons -->
-        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-            <a href="#tracker" class="btn btn-primary btn-lg">
-                🔍 Track Repair Status
-            </a>
-            <?php if (is_logged_in()): ?>
-                <a href="<?= BASE_URL ?>/customer/book-appointment.php" class="btn btn-accent btn-lg">
-                    📅 Book Service Appointment
-                </a>
-            <?php else: ?>
-                <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-outline btn-lg">
-                    ⚡ Register Account
-                </a>
-            <?php endif; ?>
+                <p class="hero-subtitle">
+                    Shop laptops, desktops &amp; accessories, or drop off a device for repair — track every diagnostic step live, approve quotes online, and pay cash on delivery or pickup.
+                </p>
+
+                <div class="hero-cta-row">
+                    <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary btn-lg">
+                        🛍️ Shop Now
+                    </a>
+                    <a href="#tracker" class="btn btn-accent btn-lg">
+                        🔍 Track Repair Status
+                    </a>
+                    <?php if (is_logged_in()): ?>
+                        <a href="<?= BASE_URL ?>/customer/book-appointment.php" class="btn btn-outline btn-lg">
+                            📅 Book Service
+                        </a>
+                    <?php else: ?>
+                        <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-outline btn-lg">
+                            ⚡ Create Account
+                        </a>
+                    <?php endif; ?>
+                </div>
+
+                <div class="hero-badge-row">
+                    <span class="hero-trust-badge">🛡️ 90-Day Repair Warranty</span>
+                    <span class="hero-trust-badge">🚚 Pickup &amp; Delivery</span>
+                    <span class="hero-trust-badge">🔧 Certified Technicians</span>
+                    <span class="hero-trust-badge">💳 Cash on Delivery</span>
+                </div>
+
+                <div class="hero-stats-row">
+                    <div>
+                        <div class="hero-stat-value">5-Stage</div>
+                        <div class="hero-stat-label">Transparent Repair Process</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-value">100%</div>
+                        <div class="hero-stat-label">Diagnostic Transparency</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-value">COD</div>
+                        <div class="hero-stat-label">Pay on Pickup or Delivery</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Floating Visual Composition -->
+            <div class="hero-visual">
+                <div class="hero-visual-glow"></div>
+
+                <div class="hero-device-card">
+                    <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">Live Repair Tracker</span>
+                    <div class="hero-device-screen">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="font-mono" style="font-size: 0.85rem; color: #FFF;">JOB-20260914-A1B2</span>
+                            <span class="badge badge-primary" style="font-size: 0.65rem;">In-Repair</span>
+                        </div>
+                        <div class="hero-mini-tracker">
+                            <div class="hero-mini-dot done"></div>
+                            <div class="hero-mini-dot done"></div>
+                            <div class="hero-mini-dot done"></div>
+                            <div class="hero-mini-dot"></div>
+                            <div class="hero-mini-dot"></div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Dell XPS 15 9500</span>
+                        <strong style="font-size: 0.9rem; color: var(--primary);">$97.00</strong>
+                    </div>
+                </div>
+
+                <div class="hero-float-card hero-float-card-1">
+                    <div class="hero-float-icon" style="background: var(--status-success-bg); color: var(--status-success);">🛒</div>
+                    <div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: #FFF;">ZestBook Pro 14"</div>
+                        <div style="font-size: 0.78rem; color: var(--primary); font-weight: 700;">$1,099.00</div>
+                    </div>
+                </div>
+
+                <div class="hero-float-card hero-float-card-2">
+                    <div class="hero-float-icon" style="background: rgba(0, 210, 255, 0.12); color: var(--primary);">🔧</div>
+                    <div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: #FFF;">Certified Technician</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">Verified &amp; Insured</div>
+                    </div>
+                </div>
+
+                <div class="hero-float-card hero-float-card-3">
+                    <div class="hero-float-icon" style="background: var(--status-warning-bg); color: var(--status-warning);">🛡️</div>
+                    <div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: #FFF;">90-Day Warranty</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">On every repair job</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -212,36 +294,36 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="grid grid-cols-5" style="gap: 1.25rem;">
-            <div class="card" style="padding: 1.5rem; text-align: center;">
-                <div style="font-size: 2rem; margin-bottom: 0.75rem;">📥</div>
+            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
+                <div class="icon-circle">📥</div>
                 <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">1. Intake</h4>
                 <p style="font-size: 0.825rem; color: var(--text-secondary);">
                     Physical inspection, serial logging, and issue registration into system.
                 </p>
             </div>
-            <div class="card" style="padding: 1.5rem; text-align: center;">
-                <div style="font-size: 2rem; margin-bottom: 0.75rem;">🔬</div>
+            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
+                <div class="icon-circle">🔬</div>
                 <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">2. Diagnostic</h4>
                 <p style="font-size: 0.825rem; color: var(--text-secondary);">
                     Component-level stress testing, teardown, and root cause diagnosis.
                 </p>
             </div>
-            <div class="card" style="padding: 1.5rem; text-align: center;">
-                <div style="font-size: 2rem; margin-bottom: 0.75rem;">📋</div>
+            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
+                <div class="icon-circle">📋</div>
                 <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">3. Quote Approval</h4>
                 <p style="font-size: 0.825rem; color: var(--text-secondary);">
                     Transparent parts breakdown &amp; labor quote sent for client approval.
                 </p>
             </div>
-            <div class="card" style="padding: 1.5rem; text-align: center;">
-                <div style="font-size: 2rem; margin-bottom: 0.75rem;">⚙️</div>
+            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
+                <div class="icon-circle">⚙️</div>
                 <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">4. In-Repair</h4>
                 <p style="font-size: 0.825rem; color: var(--text-secondary);">
                     OEM replacement parts installation, ultrasonic cleaning &amp; soldering.
                 </p>
             </div>
-            <div class="card" style="padding: 1.5rem; text-align: center;">
-                <div style="font-size: 2rem; margin-bottom: 0.75rem;">✅</div>
+            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
+                <div class="icon-circle">✅</div>
                 <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">5. Ready for Pickup</h4>
                 <p style="font-size: 0.825rem; color: var(--text-secondary);">
                     Final QA benchmark, invoice generated, and customer notified.
@@ -250,5 +332,37 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 </section>
+
+<!-- Shop Teaser Section -->
+<?php if (!empty($featuredProducts)): ?>
+<section style="padding: 3.5rem 0;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary);">
+                    New Arrivals
+                </span>
+                <h2 style="margin-top: 0.4rem;">Shop <span class="gradient-text">Laptops, Desktops &amp; Accessories</span></h2>
+            </div>
+            <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-outline">Browse All Products →</a>
+        </div>
+
+        <div class="grid grid-cols-4">
+            <?php foreach ($featuredProducts as $p): ?>
+                <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="product-card">
+                    <div class="product-card-image">
+                        <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.svg') ?>" alt="<?= sanitize($p['name']) ?>">
+                    </div>
+                    <div class="product-card-body">
+                        <span class="badge badge-secondary" style="align-self: flex-start;"><?= sanitize($p['category']) ?></span>
+                        <div class="product-card-title"><?= sanitize($p['name']) ?></div>
+                        <div class="product-card-price"><?= format_currency($p['price']) ?></div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

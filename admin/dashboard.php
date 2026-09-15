@@ -17,22 +17,34 @@ $totalRevenue = (float)$db->query("SELECT COALESCE(SUM(total_amount), 0) FROM in
 $activeJobsCount = (int)$db->query("SELECT COUNT(*) FROM job_cards WHERE status NOT IN ('Completed', 'Cancelled')")->fetchColumn();
 $pendingAppointments = (int)$db->query("SELECT COUNT(*) FROM appointments WHERE status = 'Pending'")->fetchColumn();
 $lowStockCount = (int)$db->query("SELECT COUNT(*) FROM inventory WHERE quantity <= min_threshold")->fetchColumn();
+$shopRevenue = (float)$db->query("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'Paid'")->fetchColumn();
+$pendingOrders = (int)$db->query("SELECT COUNT(*) FROM orders WHERE status NOT IN ('Completed', 'Delivered', 'Cancelled')")->fetchColumn();
+$pendingPayouts = (int)$db->query("SELECT COUNT(*) FROM payout_requests WHERE status = 'Pending'")->fetchColumn();
 
 // 2. Recent Jobs
 $recentJobs = $db->query("
-    SELECT j.*, u.full_name AS customer_name 
-    FROM job_cards j 
-    JOIN users u ON j.customer_id = u.user_id 
-    ORDER BY j.received_at DESC 
+    SELECT j.*, u.full_name AS customer_name
+    FROM job_cards j
+    JOIN users u ON j.customer_id = u.user_id
+    ORDER BY j.received_at DESC
     LIMIT 5
 ")->fetchAll();
 
 // 3. Recent Invoices
 $recentInvoices = $db->query("
-    SELECT i.*, u.full_name AS customer_name 
-    FROM invoices i 
-    JOIN users u ON i.customer_id = u.user_id 
-    ORDER BY i.created_at DESC 
+    SELECT i.*, u.full_name AS customer_name
+    FROM invoices i
+    JOIN users u ON i.customer_id = u.user_id
+    ORDER BY i.created_at DESC
+    LIMIT 5
+")->fetchAll();
+
+// 4. Recent Shop Orders
+$recentOrders = $db->query("
+    SELECT o.*, u.full_name AS customer_name
+    FROM orders o
+    LEFT JOIN users u ON o.customer_id = u.user_id
+    ORDER BY o.created_at DESC
     LIMIT 5
 ")->fetchAll();
 
@@ -52,18 +64,26 @@ require_once __DIR__ . '/../includes/header.php';
                 <p style="color: var(--text-secondary); font-size: 0.95rem;">Real-time KPIs, financial revenue, and workshop diagnostics</p>
             </div>
             <div style="display: flex; gap: 0.75rem;">
+                <a href="<?= BASE_URL ?>/admin/reports.php" class="btn btn-secondary btn-sm">📈 Daily Report</a>
                 <a href="<?= BASE_URL ?>/admin/settings.php" class="btn btn-secondary btn-sm">⚙️ System Settings</a>
                 <a href="<?= BASE_URL ?>/tech/job-intake.php" class="btn btn-primary btn-sm">+ Intake Repair</a>
             </div>
         </div>
 
         <!-- Metric KPI Cards -->
-        <div class="grid grid-cols-4" style="margin-bottom: 2rem;">
+        <div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
             <div class="stat-card">
                 <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">💰</div>
                 <div class="stat-info">
-                    <h4>Paid Revenue</h4>
+                    <h4>Repair Revenue (Paid)</h4>
                     <div class="stat-value" style="color: var(--status-success);"><?= format_currency($totalRevenue) ?></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">🛍️</div>
+                <div class="stat-info">
+                    <h4>Shop Revenue (Paid)</h4>
+                    <div class="stat-value" style="color: var(--status-success);"><?= format_currency($shopRevenue) ?></div>
                 </div>
             </div>
             <div class="stat-card">
@@ -74,6 +94,16 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             </div>
             <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);">📦</div>
+                <div class="stat-info">
+                    <h4>Pending Shop Orders</h4>
+                    <div class="stat-value" style="color: var(--status-warning);"><?= number_format($pendingOrders) ?></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom: 2rem;">
+            <div class="stat-card">
                 <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);">📅</div>
                 <div class="stat-info">
                     <h4>Pending Bookings</h4>
@@ -83,14 +113,21 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="stat-card">
                 <div class="stat-icon-wrapper" style="color: var(--status-danger); background: var(--status-danger-bg);">⚠️</div>
                 <div class="stat-info">
-                    <h4>Low Stock Items</h4>
+                    <h4>Low Stock Parts</h4>
                     <div class="stat-value" style="color: var(--status-danger);"><?= number_format($lowStockCount) ?></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-info); background: var(--status-info-bg);">💸</div>
+                <div class="stat-info">
+                    <h4>Pending Payout Requests</h4>
+                    <div class="stat-value" style="color: var(--status-info);"><?= number_format($pendingPayouts) ?></div>
                 </div>
             </div>
         </div>
 
         <!-- Split Grid: Recent Jobs & Recent Invoices -->
-        <div class="grid grid-cols-2" style="gap: 1.5rem;">
+        <div class="grid grid-cols-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
             <!-- Recent Repair Jobs -->
             <div class="card">
                 <div class="card-header">
@@ -149,6 +186,38 @@ require_once __DIR__ . '/../includes/header.php';
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <!-- Recent Shop Orders -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">🛍️ Recent Shop Orders</h3>
+                <a href="<?= BASE_URL ?>/admin/orders.php" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Channel</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($recentOrders as $order): ?>
+                            <tr>
+                                <td><strong class="font-mono"><?= sanitize($order['order_id']) ?></strong></td>
+                                <td><span class="badge <?= $order['channel'] === 'POS' ? 'badge-warning' : 'badge-info' ?>"><?= sanitize($order['channel']) ?></span></td>
+                                <td><?= $order['customer_name'] ? sanitize($order['customer_name']) : 'Walk-in' ?></td>
+                                <td><strong><?= format_currency($order['total_amount']) ?></strong></td>
+                                <td><?= get_order_status_badge($order['status']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </main>

@@ -21,7 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'store_email'             => trim($_POST['store_email'] ?? ''),
         'store_address'           => trim($_POST['store_address'] ?? ''),
         'base_labor_fee'          => trim($_POST['base_labor_fee'] ?? '45.00'),
-        'daily_appointment_limit' => trim($_POST['daily_appointment_limit'] ?? '12')
+        'daily_appointment_limit' => trim($_POST['daily_appointment_limit'] ?? '12'),
+        'tax_rate'                => trim($_POST['tax_rate'] ?? '0')
     ];
 
     $stmt = $db->prepare("UPDATE system_settings SET setting_value = :val WHERE setting_key = :key");
@@ -91,6 +92,12 @@ require_once __DIR__ . '/../includes/header.php';
                             <label class="form-label" for="daily_appointment_limit">Daily Appointment Booking Limit</label>
                             <input type="number" id="daily_appointment_limit" name="daily_appointment_limit" class="form-control" value="<?= sanitize($current['daily_appointment_limit'] ?? '12') ?>" required>
                         </div>
+                    </div>
+
+                    <h4 style="margin: 1.75rem 0 1rem 0; color: var(--primary); font-size: 1.1rem;">Shop &amp; POS</h4>
+                    <div class="form-group">
+                        <label class="form-label" for="tax_rate">Sales Tax Rate (% applied to shop orders)</label>
+                        <input type="number" step="0.01" id="tax_rate" name="tax_rate" class="form-control" value="<?= sanitize($current['tax_rate'] ?? '0') ?>" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">

@@ -7,9 +7,22 @@ require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/csrf.php';
 
 require_role(ROLE_ADMIN);
 $db = Database::getConnection();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_active') {
+    require_csrf();
+    $targetId = (int)($_POST['user_id'] ?? 0);
+    if ($targetId === (int)current_user()['id']) {
+        set_flash_message('warning', 'You cannot deactivate your own account.');
+    } else {
+        $db->prepare("UPDATE users SET is_active = NOT is_active WHERE user_id = :id")->execute([':id' => $targetId]);
+        set_flash_message('success', 'Account status updated.');
+    }
+    redirect('/admin/users.php');
+}
 
 $users = $db->query("
     SELECT u.*, r.role_name
@@ -44,6 +57,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <th>Phone</th>
                             <th>Status</th>
                             <th>Joined</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,6 +80,18 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?= $u['is_active'] ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Inactive</span>' ?>
                                 </td>
                                 <td><?= format_date($u['created_at']) ?></td>
+                                <td>
+                                    <?php if ($u['role_id'] == ROLE_TECHNICIAN): ?>
+                                        <a href="<?= BASE_URL ?>/admin/technicians.php?edit=<?= $u['user_id'] ?>" class="btn btn-secondary btn-sm">Edit</a>
+                                    <?php elseif ($u['user_id'] != current_user()['id']): ?>
+                                        <form action="<?= BASE_URL ?>/admin/users.php" method="POST">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="toggle_active">
+                                            <input type="hidden" name="user_id" value="<?= $u['user_id'] ?>">
+                                            <button type="submit" class="btn btn-secondary btn-sm"><?= $u['is_active'] ? 'Deactivate' : 'Activate' ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

@@ -15,6 +15,10 @@ USE `zestflow_db`;
 -- --------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `payout_requests`;
+DROP TABLE IF EXISTS `order_items`;
+DROP TABLE IF EXISTS `orders`;
+DROP TABLE IF EXISTS `products`;
 DROP TABLE IF EXISTS `invoices`;
 DROP TABLE IF EXISTS `job_parts`;
 DROP TABLE IF EXISTS `inventory`;
@@ -49,6 +53,7 @@ CREATE TABLE `users` (
     `password_hash` VARCHAR(255) NOT NULL,
     `phone` VARCHAR(20) NOT NULL,
     `address` TEXT NULL,
+    `commission_rate` DECIMAL(5, 2) NULL, -- Percentage of labor fee paid to technicians on completed jobs
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -122,6 +127,7 @@ CREATE TABLE `job_cards` (
         'Cancelled'
     ) NOT NULL DEFAULT 'Received',
     `customer_approved` TINYINT(1) NOT NULL DEFAULT 0,
+    `technician_commission` DECIMAL(10, 2) NULL, -- Snapshot of technician's earned commission, computed on completion
     `received_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `completed_at` TIMESTAMP NULL,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -214,6 +220,100 @@ CREATE TABLE `invoices` (
     INDEX `idx_invoices_date` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ====================================================================
+-- 9. Table: products
+-- Shop catalog: sellable laptops, desktops, and accessories (separate
+-- from the `inventory` table, which holds internal repair-parts stock)
+-- ====================================================================
+CREATE TABLE `products` (
+    `product_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `sku` VARCHAR(50) NOT NULL UNIQUE,
+    `name` VARCHAR(150) NOT NULL,
+    `category` VARCHAR(100) NOT NULL, -- e.g. Laptop, Desktop, Monitor, Storage, Accessory
+    `brand` VARCHAR(100) NOT NULL,
+    `description` TEXT NULL,
+    `price` DECIMAL(10, 2) NOT NULL,
+    `stock_quantity` INT NOT NULL DEFAULT 0,
+    `image_path` VARCHAR(255) NULL, -- relative to /assets/images/
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_products_sku` (`sku`),
+    INDEX `idx_products_category` (`category`),
+    INDEX `idx_products_active` (`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ====================================================================
+-- 10. Table: orders
+-- Shop sales, placed either online (Cash on Delivery / pay-at-pickup)
+-- or in-store through the POS terminal
+-- ====================================================================
+CREATE TABLE `orders` (
+    `order_id` VARCHAR(30) PRIMARY KEY, -- Format: ORD-YYYYMMDD-XXXX
+    `customer_id` INT NULL, -- NULL allowed for anonymous POS walk-in sales
+    `channel` ENUM('Online', 'POS') NOT NULL DEFAULT 'Online',
+    `fulfillment_type` ENUM('Pickup', 'Delivery') NOT NULL DEFAULT 'Pickup',
+    `shipping_address` TEXT NULL, -- only populated for Delivery orders
+    `subtotal` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `tax_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `discount_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `total_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `status` ENUM('Pending', 'Processing', 'Ready for Pickup', 'Shipped', 'Delivered', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Pending',
+    `payment_status` ENUM('Unpaid', 'Paid') NOT NULL DEFAULT 'Unpaid',
+    `payment_method` ENUM('Cash', 'Cash on Delivery') NULL,
+    `paid_at` TIMESTAMP NULL,
+    `notes` TEXT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_orders_customer`
+        FOREIGN KEY (`customer_id`) REFERENCES `users` (`user_id`)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    INDEX `idx_orders_customer` (`customer_id`),
+    INDEX `idx_orders_status` (`status`),
+    INDEX `idx_orders_channel` (`channel`),
+    INDEX `idx_orders_date` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ====================================================================
+-- 11. Table: order_items
+-- Junction table mapping products sold within an order
+-- ====================================================================
+CREATE TABLE `order_items` (
+    `order_item_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `order_id` VARCHAR(30) NOT NULL,
+    `product_id` INT NOT NULL,
+    `quantity` INT NOT NULL DEFAULT 1,
+    `unit_price` DECIMAL(10, 2) NOT NULL, -- Captured at time of sale
+    `subtotal` DECIMAL(10, 2) GENERATED ALWAYS AS (`quantity` * `unit_price`) STORED,
+    CONSTRAINT `fk_order_items_order`
+        FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_order_items_product`
+        FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    INDEX `idx_order_items_order` (`order_id`),
+    INDEX `idx_order_items_product` (`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ====================================================================
+-- 12. Table: payout_requests
+-- Technician commission payout requests, reviewed by admin
+-- ====================================================================
+CREATE TABLE `payout_requests` (
+    `payout_id` INT AUTO_INCREMENT PRIMARY KEY,
+    `technician_id` INT NOT NULL,
+    `amount` DECIMAL(10, 2) NOT NULL,
+    `status` ENUM('Pending', 'Approved', 'Paid', 'Rejected') NOT NULL DEFAULT 'Pending',
+    `requested_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `processed_at` TIMESTAMP NULL,
+    `admin_notes` TEXT NULL,
+    CONSTRAINT `fk_payout_requests_technician`
+        FOREIGN KEY (`technician_id`) REFERENCES `users` (`user_id`)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX `idx_payout_requests_technician` (`technician_id`),
+    INDEX `idx_payout_requests_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- ====================================================================
 -- SEED DATA
@@ -234,21 +334,22 @@ INSERT INTO `system_settings` (`setting_key`, `setting_value`, `description`) VA
 ('store_email', 'support@zestflow.com', 'Official support email address'),
 ('store_address', '104 Silicon Valley Ave, Tech District, CA 94025', 'Physical repair shop address'),
 ('base_labor_fee', '45.00', 'Default baseline diagnostic & labor fee (USD)'),
-('daily_appointment_limit', '12', 'Maximum allowed booking slots per calendar day');
+('daily_appointment_limit', '12', 'Maximum allowed booking slots per calendar day'),
+('tax_rate', '0', 'Sales tax percentage applied to shop orders (0 = no tax)');
 
 -- 3. Insert Users (1 Super Admin, 2 Technicians, 3 Customers)
-INSERT INTO `users` (`user_id`, `role_id`, `full_name`, `email`, `password_hash`, `phone`, `address`, `is_active`) VALUES
+INSERT INTO `users` (`user_id`, `role_id`, `full_name`, `email`, `password_hash`, `phone`, `address`, `commission_rate`, `is_active`) VALUES
 -- Super Admin
-(1, 1, 'Arthur Pendelton', 'admin@zestflow.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 100-0001', '742 Evergreen Terrace, Suite 10, Tech District', 1),
+(1, 1, 'Arthur Pendelton', 'admin@zestflow.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 100-0001', '742 Evergreen Terrace, Suite 10, Tech District', NULL, 1),
 
 -- Technicians
-(2, 2, 'Alex Rivera', 'tech.alex@zestflow.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 200-0002', '1204 Pine Hill Rd, Tech District', 1),
-(3, 2, 'Sarah Jenkins', 'tech.sarah@zestflow.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 200-0003', '88 Maple Grove Lane, Tech District', 1),
+(2, 2, 'Alex Rivera', 'tech.alex@zestflow.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 200-0002', '1204 Pine Hill Rd, Tech District', 15.00, 1),
+(3, 2, 'Sarah Jenkins', 'tech.sarah@zestflow.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 200-0003', '88 Maple Grove Lane, Tech District', 12.50, 1),
 
 -- Customers
-(4, 3, 'John Doe', 'john.doe@gmail.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 300-0004', '450 West End Ave, Apt 4B, Cityville', 1),
-(5, 3, 'Jane Smith', 'jane.smith@yahoo.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 300-0005', '78 Oak Ridge Court, Cityville', 1),
-(6, 3, 'Michael Brown', 'michael.brown@outlook.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 300-0006', '312 Elm Street, Metropolis', 1);
+(4, 3, 'John Doe', 'john.doe@gmail.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 300-0004', '450 West End Ave, Apt 4B, Cityville', NULL, 1),
+(5, 3, 'Jane Smith', 'jane.smith@yahoo.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 300-0005', '78 Oak Ridge Court, Cityville', NULL, 1),
+(6, 3, 'Michael Brown', 'michael.brown@outlook.com', '$2y$10$6LZoDUI7f9k9Kptl2AprG.lqftL.Gvx1LOkbNezyAVuP6ehWsYNNW', '+1 (555) 300-0006', '312 Elm Street, Metropolis', NULL, 1);
 
 -- 4. Insert 10 Inventory Replacement Items
 INSERT INTO `inventory` (`item_id`, `part_sku`, `part_name`, `category`, `cost_price`, `selling_price`, `quantity`, `min_threshold`) VALUES
@@ -291,3 +392,30 @@ INSERT INTO `job_parts` (`job_part_id`, `job_id`, `item_id`, `quantity`, `unit_p
 -- 8. Insert Sample Invoice for Ready for Pickup Job
 INSERT INTO `invoices` (`invoice_id`, `invoice_number`, `job_id`, `customer_id`, `labor_cost`, `parts_cost`, `tax_amount`, `discount_amount`, `total_amount`, `payment_status`, `payment_method`, `paid_at`, `notes`) VALUES
 (1, 'INV-20260901-0001', 'JOB-20260901-0001', 4, 45.00, 12.00, 0.00, 0.00, 57.00, 'Paid', 'Credit Card', '2026-09-01 13:00:00', 'Thermal overhaul service completed with 90-day warranty.');
+
+-- 9. Insert Shop Catalog Products
+INSERT INTO `products` (`product_id`, `sku`, `name`, `category`, `brand`, `description`, `price`, `stock_quantity`, `image_path`, `is_active`) VALUES
+(1, 'LAP-ZF-PRO14', 'ZestBook Pro 14" (Core i7, 16GB RAM, 512GB SSD)', 'Laptop', 'ZestFlow', 'A slim 14-inch aluminum-body laptop built for everyday productivity, with a crisp FHD IPS display and all-day battery life.', 1099.00, 12, 'products/laptop.svg', 1),
+(2, 'LAP-DELL-XPS13', 'Dell XPS 13 Plus (Core i5, 16GB RAM, 512GB SSD)', 'Laptop', 'Dell', 'Compact premium ultrabook with a InfinityEdge display and a seamless glass haptic trackpad.', 1299.00, 8, 'products/laptop.svg', 1),
+(3, 'LAP-ASUS-ROG16', 'ASUS ROG Strix G16 Gaming Laptop (RTX 4060)', 'Laptop', 'ASUS', '16-inch 165Hz gaming laptop with RTX 4060 graphics and advanced cooling for competitive frame rates.', 1499.00, 6, 'products/laptop.svg', 1),
+(4, 'DSK-ZF-BUILD01', 'ZestFlow Builder Desktop (Ryzen 5, RTX 3060, 16GB)', 'Desktop', 'ZestFlow', 'Pre-built gaming & creator desktop tower, upgrade-ready with tool-free side panel access.', 999.00, 5, 'products/desktop.svg', 1),
+(5, 'DSK-CUSTOM-WS01', 'Custom Workstation Tower (Core i9, 32GB, RTX 4070)', 'Desktop', 'Custom Build', 'High-performance workstation tower for 3D rendering, video editing, and heavy multitasking.', 2199.00, 3, 'products/desktop.svg', 1),
+(6, 'MON-LG-27QHD', '27" QHD 165Hz Gaming Monitor', 'Monitor', 'LG', 'IPS panel with 1ms response time, HDR10 support, and adjustable ergonomic stand.', 249.00, 20, 'products/monitor.svg', 1),
+(7, 'STO-SSNG-980P2T', 'Samsung 980 Pro 2TB NVMe PCIe 4.0 SSD', 'Storage', 'Samsung', 'Blazing-fast NVMe storage upgrade for laptops and desktops, up to 7000MB/s read speeds.', 149.00, 30, 'products/storage.svg', 1),
+(8, 'RAM-CORS-32DDR5', 'Corsair Vengeance 32GB (2x16GB) DDR5 5600MHz Kit', 'RAM', 'Corsair', 'High-speed DDR5 memory kit for modern desktop platforms, plug-and-play with XMP profiles.', 89.00, 25, 'products/ram.svg', 1),
+(9, 'ACC-LOGI-COMBO', 'Mechanical RGB Keyboard & Mouse Combo', 'Accessory', 'Logitech', 'Hot-swappable mechanical keyboard paired with a lightweight 16000 DPI RGB gaming mouse.', 59.00, 40, 'products/accessory.svg', 1),
+(10, 'ACC-ANKER-DOCK', 'USB-C 10-in-1 Docking Station', 'Accessory', 'Anker', 'Expand any laptop with HDMI, Ethernet, SD card reader, and 100W Power Delivery pass-through.', 45.00, 35, 'products/accessory.svg', 1);
+
+-- 10. Insert Sample Shop Orders (Online + POS channels)
+INSERT INTO `orders` (`order_id`, `customer_id`, `channel`, `fulfillment_type`, `shipping_address`, `subtotal`, `tax_amount`, `discount_amount`, `total_amount`, `status`, `payment_status`, `payment_method`, `paid_at`, `notes`) VALUES
+('ORD-20260905-0001', 4, 'Online', 'Delivery', '450 West End Ave, Apt 4B, Cityville', 238.00, 0.00, 0.00, 238.00, 'Delivered', 'Paid', 'Cash on Delivery', '2026-09-06 15:20:00', NULL),
+('ORD-20260908-0001', 5, 'Online', 'Pickup', NULL, 1499.00, 0.00, 0.00, 1499.00, 'Pending', 'Unpaid', NULL, NULL, NULL),
+('ORD-20260909-0001', NULL, 'POS', 'Pickup', NULL, 104.00, 0.00, 0.00, 104.00, 'Completed', 'Paid', 'Cash', '2026-09-09 12:05:00', 'Walk-in counter sale.');
+
+-- 11. Insert Order Line Items
+INSERT INTO `order_items` (`order_id`, `product_id`, `quantity`, `unit_price`) VALUES
+('ORD-20260905-0001', 7, 1, 149.00),
+('ORD-20260905-0001', 8, 1, 89.00),
+('ORD-20260908-0001', 3, 1, 1499.00),
+('ORD-20260909-0001', 9, 1, 59.00),
+('ORD-20260909-0001', 10, 1, 45.00);

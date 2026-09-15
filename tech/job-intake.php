@@ -37,19 +37,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($customerId) || empty($deviceType) || empty($deviceBrand) || empty($deviceModel) || empty($serialNumber) || empty($issue)) {
         $error = 'Please fill out all mandatory device and customer fields.';
     } else {
-        // Generate unique Job ID: JOB-YYYYMMDD-XXXX
-        $datePrefix = 'JOB-' . date('Ymd') . '-';
-        $randomSuffix = strtoupper(bin2hex(random_bytes(2)));
-        $jobId = $datePrefix . $randomSuffix;
+        $jobId = generate_reference_id('JOB');
 
         try {
+            // Job is left unassigned (technician_id NULL) so it lands in the open queue
+            // for any technician to self-assign via tech/queue.php
             $stmt = $db->prepare("
                 INSERT INTO job_cards (
-                    job_id, customer_id, technician_id, device_type, device_brand, 
-                    device_model, serial_number, physical_condition, reported_issue, 
+                    job_id, customer_id, technician_id, device_type, device_brand,
+                    device_model, serial_number, physical_condition, reported_issue,
                     labor_fee, estimated_cost, status, customer_approved
                 ) VALUES (
-                    :job_id, :cust_id, :tech_id, :dev_type, :dev_brand,
+                    :job_id, :cust_id, NULL, :dev_type, :dev_brand,
                     :dev_model, :serial, :condition, :issue,
                     :labor_fee, :est_cost, 'Received', 0
                 )
@@ -57,7 +56,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([
                 ':job_id'    => $jobId,
                 ':cust_id'   => $customerId,
-                ':tech_id'   => $user['id'],
                 ':dev_type'  => $deviceType,
                 ':dev_brand' => $deviceBrand,
                 ':dev_model' => $deviceModel,
@@ -68,8 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':est_cost'  => $laborFee
             ]);
 
-            set_flash_message('success', "Job Card <strong>$jobId</strong> created successfully!");
-            redirect('/tech/dashboard.php');
+            set_flash_message('success', "Job Card <strong>$jobId</strong> created and added to the open workshop queue!");
+            redirect('/tech/queue.php');
         } catch (PDOException $e) {
             $error = 'Failed to create job card: ' . $e->getMessage();
         }

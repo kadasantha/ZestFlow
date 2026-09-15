@@ -12,16 +12,19 @@ require_role(ROLE_TECHNICIAN);
 $user = current_user();
 $db = Database::getConnection();
 
-// Fetch jobs assigned to this technician or unassigned
+// Fetch jobs claimed by this technician
 $jobsStmt = $db->prepare("
     SELECT j.*, u.full_name AS customer_name, u.phone AS customer_phone
     FROM job_cards j
     JOIN users u ON j.customer_id = u.user_id
-    WHERE j.technician_id = :tech_id OR j.technician_id IS NULL
+    WHERE j.technician_id = :tech_id
     ORDER BY FIELD(j.status, 'In-Repair', 'Diagnostic', 'Awaiting Approval', 'Received', 'Ready for Pickup', 'Completed', 'Cancelled'), j.received_at ASC
 ");
 $jobsStmt->execute([':tech_id' => $user['id']]);
 $jobs = $jobsStmt->fetchAll();
+
+// Count of unassigned jobs waiting in the open queue
+$queueCount = (int)$db->query("SELECT COUNT(*) FROM job_cards WHERE technician_id IS NULL AND status NOT IN ('Completed', 'Cancelled')")->fetchColumn();
 
 $pageTitle = "Technician Workshop Board";
 require_once __DIR__ . '/../includes/header.php';
@@ -39,6 +42,9 @@ require_once __DIR__ . '/../includes/header.php';
                 <p style="color: var(--text-secondary); font-size: 0.95rem;">Logged in as: <strong><?= sanitize($user['name']) ?></strong></p>
             </div>
             <div style="display: flex; gap: 0.75rem;">
+                <a href="<?= BASE_URL ?>/tech/queue.php" class="btn btn-accent">
+                    📋 Open Queue<?= $queueCount > 0 ? " ($queueCount)" : '' ?>
+                </a>
                 <a href="<?= BASE_URL ?>/tech/job-intake.php" class="btn btn-primary">
                     + Intake New Repair
                 </a>
@@ -117,8 +123,8 @@ require_once __DIR__ . '/../includes/header.php';
                                     <td><?= get_job_status_badge($job['status']) ?></td>
                                     <td><strong><?= $job['estimated_cost'] ? format_currency($job['estimated_cost']) : 'Pending' ?></strong></td>
                                     <td>
-                                        <a href="<?= BASE_URL ?>/index.php?job_query=<?= urlencode($job['job_id']) ?>#tracker" class="btn btn-secondary btn-sm" target="_blank">
-                                            View
+                                        <a href="<?= BASE_URL ?>/tech/job-details.php?id=<?= urlencode($job['job_id']) ?>" class="btn btn-primary btn-sm">
+                                            Manage
                                         </a>
                                     </td>
                                 </tr>

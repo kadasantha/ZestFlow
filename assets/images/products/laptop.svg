@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D2FF"/>
+      <stop offset="50%" stop-color="#3A7BD5"/>
+      <stop offset="100%" stop-color="#6B11FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="#101626"/>
+  <circle cx="200" cy="180" r="150" fill="#00D2FF" opacity="0.06"/>
+  <g transform="translate(200,205)">
+    <path d="M-95,-55 L95,-55 L95,45 L-95,45 Z" fill="none" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="-80" y="-40" width="160" height="70" fill="#162035" stroke="url(#g)" stroke-width="2"/>
+    <path d="M-130,45 L-95,45 L-80,70 L80,70 L95,45 L130,45 L130,80 L-130,80 Z" fill="url(#g)" opacity="0.85"/>
+  </g>
+  <text x="200" y="345" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#94A3B8" text-anchor="middle" letter-spacing="2">LAPTOP</text>
+</svg>

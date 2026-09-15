@@ -18,8 +18,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileToggleBtn = document.querySelector('.mobile-menu-toggle');
   const navMenu = document.querySelector('.nav-links');
   if (mobileToggleBtn && navMenu) {
+    const closeMenu = () => {
+      navMenu.classList.remove('active');
+      mobileToggleBtn.classList.remove('active');
+      mobileToggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
     mobileToggleBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('active');
+      const isOpen = navMenu.classList.toggle('active');
+      mobileToggleBtn.classList.toggle('active', isOpen);
+      mobileToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Close the menu after tapping a link, or on outside click
+    navMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+    document.addEventListener('click', (e) => {
+      if (!navMenu.classList.contains('active')) return;
+      if (!navMenu.contains(e.target) && !mobileToggleBtn.contains(e.target)) closeMenu();
     });
   }
 
