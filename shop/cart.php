@@ -62,7 +62,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <tr>
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.svg') ?>" alt="" style="width: 48px; height: 48px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 8px; padding: 4px;">
+                                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="" style="width: 48px; height: 48px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 8px; padding: 4px;">
                                             <div>
                                                 <strong><?= sanitize($p['name']) ?></strong><br>
                                                 <span style="font-size: 0.78rem; color: var(--text-muted);"><?= sanitize($p['category']) ?></span>

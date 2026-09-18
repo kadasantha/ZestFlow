@@ -63,7 +63,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <?php foreach ($items as $item): ?>
                                     <tr>
                                         <td style="display: flex; align-items: center; gap: 0.75rem;">
-                                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($item['image_path'] ?: 'products/accessory.svg') ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 6px; padding: 4px;">
+                                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($item['image_path'] ?: 'products/accessory.jpg') ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 6px; padding: 4px;">
                                             <?= sanitize($item['name']) ?> &times; <?= (int)$item['quantity'] ?>
                                         </td>
                                         <td style="text-align: right;"><?= format_currency($item['subtotal']) ?></td>

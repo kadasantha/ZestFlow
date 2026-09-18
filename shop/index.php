@@ -67,7 +67,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php foreach ($products as $p): ?>
                     <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="product-card">
                         <div class="product-card-image">
-                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.svg') ?>" alt="<?= sanitize($p['name']) ?>">
+                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($p['name']) ?>">
                         </div>
                         <div class="product-card-body">
                             <span class="badge badge-secondary" style="align-self: flex-start;"><?= sanitize($p['category']) ?></span>

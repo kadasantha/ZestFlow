@@ -47,7 +47,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="grid grid-cols-2" style="gap: 2.5rem; align-items: start;">
             <div class="card" style="padding: 0; overflow: hidden;">
                 <div class="product-card-image" style="aspect-ratio: 4/3;">
-                    <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($product['image_path'] ?: 'products/accessory.svg') ?>" alt="<?= sanitize($product['name']) ?>">
+                    <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($product['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($product['name']) ?>">
                 </div>
             </div>
 
@@ -88,7 +88,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php foreach ($related as $p): ?>
                     <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="product-card">
                         <div class="product-card-image">
-                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.svg') ?>" alt="<?= sanitize($p['name']) ?>">
+                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($p['name']) ?>">
                         </div>
                         <div class="product-card-body">
                             <div class="product-card-title"><?= sanitize($p['name']) ?></div>

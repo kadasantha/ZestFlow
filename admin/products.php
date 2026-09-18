@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->execute([
                             ':sku' => $sku, ':name' => $name, ':cat' => $category, ':brand' => $brand,
                             ':desc' => $desc, ':price' => $price, ':stock' => $stock,
-                            ':image' => $imagePath ?: 'products/accessory.svg', ':active' => $isActive
+                            ':image' => $imagePath ?: 'products/accessory.jpg', ':active' => $isActive
                         ]);
                         set_flash_message('success', "Product <strong>" . sanitize($name) . "</strong> added to the shop.");
                     }
@@ -162,7 +162,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <tbody>
                                 <?php foreach ($products as $p): ?>
                                     <tr>
-                                        <td><img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.svg') ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 6px; padding: 3px;"></td>
+                                        <td><img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 6px; padding: 3px;"></td>
                                         <td><strong class="font-mono"><?= sanitize($p['sku']) ?></strong></td>
                                         <td><?= sanitize($p['name']) ?></td>
                                         <td><span class="badge badge-secondary"><?= sanitize($p['category']) ?></span></td>
