@@ -231,14 +231,14 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
 
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
             <div>
-                <h2 class="font-mono">🛠️ <?= sanitize($jobId) ?></h2>
+                <h2 class="font-mono"><?= sanitize($jobId) ?></h2>
                 <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.25rem;">
                     <?= sanitize($job['device_brand']) ?> <?= sanitize($job['device_model']) ?> &middot;
                     Customer: <strong><?= sanitize($job['customer_name']) ?></strong>
@@ -246,7 +246,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div style="display: flex; align-items: center; gap: 0.75rem;">
                 <?= get_job_status_badge($job['status']) ?>
-                <a href="<?= BASE_URL ?>/tech/dashboard.php" class="btn btn-secondary btn-sm">← Board</a>
+                <a href="<?= BASE_URL ?>/tech/dashboard.php" class="btn btn-secondary btn-sm"><?= icon('arrow-left') ?> Board</a>
             </div>
         </div>
 
@@ -256,7 +256,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">📋 Repair Progress</h3>
+                        <h3 class="card-title"><?= icon('clipboard-list') ?> Repair Progress</h3>
                     </div>
 
                     <div class="repair-tracker" style="margin: 1.5rem 0;">
@@ -282,7 +282,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="advance_status">
                                     <button type="submit" class="btn btn-primary">
-                                        Advance to: <?= sanitize($nextStatus) ?> →
+                                        Advance to: <?= sanitize($nextStatus) ?> <?= icon('arrow-right') ?>
                                     </button>
                                 </form>
                             <?php endif; ?>
@@ -297,7 +297,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🔬 Diagnostics &amp; Quote</h3>
+                        <h3 class="card-title"><?= icon('activity') ?> Diagnostics &amp; Quote</h3>
                     </div>
                     <form action="<?= BASE_URL ?>/tech/job-details.php?id=<?= urlencode($jobId) ?>" method="POST">
                         <?= csrf_field() ?>
@@ -332,7 +332,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🧰 Parts Used (<?= count($parts) ?>)</h3>
+                        <h3 class="card-title"><?= icon('briefcase') ?> Parts Used (<?= count($parts) ?>)</h3>
                     </div>
 
                     <?php if (!empty($parts)): ?>
@@ -357,7 +357,7 @@ require_once __DIR__ . '/../includes/header.php';
                             </table>
                         </div>
                     <?php else: ?>
-                        <p style="color: var(--text-muted); padding: 0.5rem 0 1.25rem 0;">No parts consumed yet.</p>
+                        <?= empty_state('package', 'No parts consumed yet.') ?>
                     <?php endif; ?>
 
                     <?php if (!$isClosed): ?>
@@ -388,14 +388,14 @@ require_once __DIR__ . '/../includes/header.php';
             <!-- Right: Customer & Device Summary -->
             <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                 <div class="card">
-                    <div class="card-header"><h3 class="card-title">👤 Customer</h3></div>
+                    <div class="card-header"><h3 class="card-title"><?= icon('user') ?> Customer</h3></div>
                     <p><strong><?= sanitize($job['customer_name']) ?></strong></p>
                     <p style="color: var(--text-secondary); font-size: 0.9rem;"><?= sanitize($job['customer_phone']) ?></p>
                     <p style="color: var(--text-secondary); font-size: 0.9rem;"><?= sanitize($job['customer_email']) ?></p>
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3 class="card-title">💻 Device</h3></div>
+                    <div class="card-header"><h3 class="card-title"><?= icon('laptop') ?> Device</h3></div>
                     <p><strong><?= sanitize($job['device_brand']) ?> <?= sanitize($job['device_model']) ?></strong></p>
                     <p style="color: var(--text-secondary); font-size: 0.85rem;"><?= sanitize($job['device_type']) ?></p>
                     <p class="font-mono" style="font-size: 0.85rem; margin-top: 0.5rem;">SN: <?= sanitize($job['serial_number']) ?></p>
@@ -403,14 +403,14 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3 class="card-title">📝 Reported Issue</h3></div>
+                    <div class="card-header"><h3 class="card-title"><?= icon('file-text') ?> Reported Issue</h3></div>
                     <p style="color: var(--text-secondary); font-size: 0.9rem;"><?= sanitize($job['reported_issue']) ?></p>
                 </div>
 
                 <?php if ($job['technician_commission'] !== null): ?>
-                    <div class="card" style="border-color: rgba(16, 185, 129, 0.3);">
-                        <div class="card-header"><h3 class="card-title">💰 Technician Commission</h3></div>
-                        <div class="stat-value" style="color: var(--status-success);"><?= format_currency($job['technician_commission']) ?></div>
+                    <div class="card" style="border-color: var(--status-success-border);">
+                        <div class="card-header"><h3 class="card-title"><?= icon('wallet') ?> Technician Commission</h3></div>
+                        <div class="stat-value"><?= format_currency($job['technician_commission']) ?></div>
                     </div>
                 <?php endif; ?>
             </div>

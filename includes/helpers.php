@@ -7,6 +7,7 @@
  */
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/icons.php';
 
 /**
  * Clean and sanitize string for HTML output (XSS protection)
@@ -87,10 +88,10 @@ function render_flash_messages(): string {
         $type = sanitize($msg['type']);
         $text = sanitize($msg['message']);
         $icon = match($type) {
-            'success' => '✓',
-            'danger'  => '✕',
-            'warning' => '⚠',
-            default   => 'ℹ'
+            'success' => icon('check-circle'),
+            'danger'  => icon('x-circle'),
+            'warning' => icon('alert-triangle'),
+            default   => icon('info')
         };
         $html .= sprintf(
             '<div class="alert alert-%s">
@@ -105,6 +106,33 @@ function render_flash_messages(): string {
     }
     $html .= '</div>';
     return $html;
+}
+
+/**
+ * Render a centred empty-state block (icon + message) for lists with no rows
+ */
+function empty_state(string $iconName, string $message, string $hint = ''): string {
+    return sprintf(
+        '<div class="empty-state"><div class="empty-state-icon">%s</div><p class="empty-state-title">%s</p>%s</div>',
+        icon($iconName, 22),
+        sanitize($message),
+        $hint !== '' ? '<p class="empty-state-hint">' . sanitize($hint) . '</p>' : ''
+    );
+}
+
+/**
+ * Render the Cart -> Checkout -> Confirmation step indicator for the shop flow
+ */
+function checkout_steps(int $current): string {
+    $steps = ['Cart', 'Checkout', 'Confirmation'];
+    $html = '<ol class="checkout-steps">';
+    foreach ($steps as $i => $label) {
+        $n = $i + 1;
+        $state = $n < $current ? 'done' : ($n === $current ? 'current' : '');
+        $marker = $n < $current ? icon('check', 14) : $n;
+        $html .= sprintf('<li class="%s"><span class="checkout-step-num">%s</span>%s</li>', $state, $marker, $label);
+    }
+    return $html . '</ol>';
 }
 
 /**
@@ -136,7 +164,7 @@ function get_appointment_status_badge(string $status): string {
     $badgeClass = match($status) {
         'Pending'   => 'badge-warning',
         'Confirmed' => 'badge-info',
-        'Completed' => 'badge-success',
+        'Completed' => 'badge-dark',
         'Cancelled' => 'badge-danger',
         default     => 'badge-secondary'
     };

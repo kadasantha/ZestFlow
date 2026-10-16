@@ -143,16 +143,16 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-3" style="gap: 1.5rem; align-items: start;">
-            <div style="grid-column: span 2;">
+        <div class="grid split-main-aside" style="gap: 1.5rem; align-items: start;">
+            <div style="min-width: 0;">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🛒 Shop Products (<?= count($products) ?>)</h3>
+                        <h3 class="card-title"><?= icon('shopping-cart') ?> Shop Products (<?= count($products) ?>)</h3>
                     </div>
                     <div class="table-responsive">
                         <table class="table">
@@ -164,12 +164,12 @@ require_once __DIR__ . '/../includes/header.php';
                                     <tr>
                                         <td><img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 6px; padding: 3px;"></td>
                                         <td><strong class="font-mono"><?= sanitize($p['sku']) ?></strong></td>
-                                        <td><?= sanitize($p['name']) ?></td>
+                                        <td style="min-width: 180px;"><?= sanitize($p['name']) ?></td>
                                         <td><span class="badge badge-secondary"><?= sanitize($p['category']) ?></span></td>
                                         <td><?= format_currency($p['price']) ?></td>
                                         <td style="color: <?= $p['stock_quantity'] <= 0 ? 'var(--status-danger)' : 'var(--text-primary)' ?>;"><?= (int)$p['stock_quantity'] ?></td>
                                         <td><?= $p['is_active'] ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-dark">Hidden</span>' ?></td>
-                                        <td style="display: flex; gap: 0.4rem;">
+                                        <td><div class="row-actions">
                                             <a href="<?= BASE_URL ?>/admin/products.php?edit=<?= $p['product_id'] ?>#product-form" class="btn btn-secondary btn-sm">Edit</a>
                                             <form action="<?= BASE_URL ?>/admin/products.php" method="POST">
                                                 <?= csrf_field() ?>
@@ -183,7 +183,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                 <input type="hidden" name="product_id" value="<?= $p['product_id'] ?>">
                                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                             </form>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -195,7 +195,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div id="product-form">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title"><?= $editProduct ? '✏️ Edit Product' : '➕ Add Product' ?></h3>
+                        <h3 class="card-title"><?= $editProduct ? icon('pencil') . ' Edit Product' : icon('plus') . ' Add Product' ?></h3>
                         <?php if ($editProduct): ?>
                             <a href="<?= BASE_URL ?>/admin/products.php" class="btn btn-secondary btn-sm">Cancel</a>
                         <?php endif; ?>

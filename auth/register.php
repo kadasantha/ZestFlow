@@ -87,12 +87,10 @@ $pageTitle = "Create Customer Account";
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="max-width: 540px; margin-top: 3rem; margin-bottom: 4rem;">
-    <div class="card animate-fade-in" style="padding: 2.25rem;">
+<div class="container auth-shell" style="max-width: 540px;">
+    <div class="card auth-card animate-fade-in">
         <div style="text-align: center; margin-bottom: 2rem;">
-            <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: rgba(0, 210, 255, 0.1); margin-bottom: 1rem; border: 1px solid rgba(0, 210, 255, 0.2);">
-                <span style="font-size: 2rem;">👤</span>
-            </div>
+            <div class="auth-icon"><?= icon('user', 22) ?></div>
             <h2>Create an <span class="gradient-text">Account</span></h2>
             <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
                 Book drop-off appointments and track device repair progress live
@@ -103,7 +101,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>

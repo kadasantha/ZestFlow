@@ -57,12 +57,10 @@ $pageTitle = "Sign In";
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="container" style="max-width: 480px; margin-top: 3rem; margin-bottom: 4rem;">
-    <div class="card animate-fade-in" style="padding: 2.25rem;">
+<div class="container auth-shell" style="max-width: 460px;">
+    <div class="card auth-card animate-fade-in">
         <div style="text-align: center; margin-bottom: 2rem;">
-            <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: rgba(0, 210, 255, 0.1); margin-bottom: 1rem; border: 1px solid rgba(0, 210, 255, 0.2);">
-                <span style="font-size: 2rem;">🔐</span>
-            </div>
+            <div class="auth-icon"><?= icon('lock', 22) ?></div>
             <h2>Sign In to <span class="gradient-text">ZestFlow</span></h2>
             <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">
                 Access your repair jobs, workshop queue, or store management
@@ -73,7 +71,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
@@ -99,19 +97,19 @@ require_once __DIR__ . '/../includes/header.php';
         </form>
 
         <!-- Quick Demo Credentials Box for Testing -->
-        <div style="margin-top: 2rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px dashed var(--border-glass);">
+        <div class="demo-credentials">
             <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 700;">
                 Quick Demo Credentials (Password: <code>password123</code>)
             </div>
-            <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.825rem;">
-                <a href="javascript:void(0)" onclick="fillCredentials('admin@zestflow.com', 'password123')" style="color: var(--primary);">
-                    👑 Super Admin: <code>admin@zestflow.com</code>
+            <div class="demo-credentials-list">
+                <a href="javascript:void(0)" onclick="fillCredentials('admin@zestflow.com', 'password123')" >
+                    <?= icon('shield') ?> Super Admin: <code>admin@zestflow.com</code>
                 </a>
-                <a href="javascript:void(0)" onclick="fillCredentials('tech.alex@zestflow.com', 'password123')" style="color: var(--accent-orange);">
-                    🔧 Technician: <code>tech.alex@zestflow.com</code>
+                <a href="javascript:void(0)" onclick="fillCredentials('tech.alex@zestflow.com', 'password123')" >
+                    <?= icon('wrench') ?> Technician: <code>tech.alex@zestflow.com</code>
                 </a>
-                <a href="javascript:void(0)" onclick="fillCredentials('john.doe@gmail.com', 'password123')" style="color: #10B981;">
-                    👤 Customer: <code>john.doe@gmail.com</code>
+                <a href="javascript:void(0)" onclick="fillCredentials('john.doe@gmail.com', 'password123')" >
+                    <?= icon('user') ?> Customer: <code>john.doe@gmail.com</code>
                 </a>
             </div>
         </div>

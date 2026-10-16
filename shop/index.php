@@ -36,48 +36,65 @@ $pageTitle = "Shop Laptops, Desktops & Accessories";
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section style="padding: 2.5rem 0 1rem 0;">
+<section class="shop-hero">
     <div class="container">
-        <div style="text-align: center; max-width: 720px; margin: 0 auto 2rem auto;">
-            <h1 style="font-size: 2.4rem; margin-bottom: 0.75rem;">Shop <span class="gradient-text">Laptops, Desktops &amp; Accessories</span></h1>
-            <p style="color: var(--text-secondary);">Browse freely — create a free account only when you're ready to check out.</p>
+        <span class="eyebrow">ZestFlow Store</span>
+        <h1>Laptops, desktops &amp; accessories</h1>
+        <p>Browse freely and create a free account only when you're ready to check out. Every order is cash on delivery or pay at pickup.</p>
+    </div>
+</section>
+
+<section class="shop-page" style="padding-top: 1.75rem;">
+    <div class="container">
+        <!-- Toolbar: search + category chips -->
+        <div class="shop-toolbar">
+            <form action="<?= BASE_URL ?>/shop/index.php" method="GET" class="shop-search">
+                <?php if ($category): ?><input type="hidden" name="category" value="<?= sanitize($category) ?>"><?php endif; ?>
+                <div class="input-icon-wrap">
+                    <?= icon('search') ?>
+                    <input type="text" name="q" class="form-control" placeholder="Search by name, brand or spec..." value="<?= sanitize($search) ?>" aria-label="Search products">
+                </div>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <div class="chip-row" role="navigation" aria-label="Categories">
+                <a href="<?= BASE_URL ?>/shop/index.php<?= $search ? '?q=' . urlencode($search) : '' ?>" class="chip <?= $category === '' ? 'active' : '' ?>">All</a>
+                <?php foreach ($categories as $cat): ?>
+                    <a href="<?= BASE_URL ?>/shop/index.php?category=<?= urlencode($cat) ?><?= $search ? '&q=' . urlencode($search) : '' ?>" class="chip <?= $category === $cat ? 'active' : '' ?>"><?= sanitize($cat) ?></a>
+                <?php endforeach; ?>
+            </div>
         </div>
 
-        <!-- Search & Category Filter -->
-        <form action="<?= BASE_URL ?>/shop/index.php" method="GET" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2rem; justify-content: center;">
-            <input type="text" name="q" class="form-control" style="max-width: 340px;" placeholder="Search products..." value="<?= sanitize($search) ?>">
-            <select name="category" class="form-control" style="max-width: 220px;" onchange="this.form.submit()">
-                <option value="">All Categories</option>
-                <?php foreach ($categories as $cat): ?>
-                    <option value="<?= sanitize($cat) ?>" <?= $category === $cat ? 'selected' : '' ?>><?= sanitize($cat) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <button type="submit" class="btn btn-primary">Search</button>
+        <div class="shop-results-meta">
+            <span><strong><?= count($products) ?></strong> product<?= count($products) === 1 ? '' : 's' ?><?= $category ? ' in ' . sanitize($category) : '' ?><?= $search ? ' matching &ldquo;' . sanitize($search) . '&rdquo;' : '' ?></span>
             <?php if ($search || $category): ?>
-                <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-secondary">Clear</a>
+                <a href="<?= BASE_URL ?>/shop/index.php"><?= icon('x', 14) ?> Clear filters</a>
             <?php endif; ?>
-        </form>
+        </div>
 
         <?php if (empty($products)): ?>
-            <div style="text-align: center; padding: 3rem 0; color: var(--text-muted);">
-                No products match your search. Try a different keyword or category.
+            <div class="card">
+                <?= empty_state('search', 'No products match your search', 'Try a different keyword or browse another category.') ?>
             </div>
         <?php else: ?>
             <div class="grid grid-cols-4">
                 <?php foreach ($products as $p): ?>
                     <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="product-card">
                         <div class="product-card-image">
-                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($p['name']) ?>">
+                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($p['name']) ?>" loading="lazy">
+                            <?php if ($p['stock_quantity'] <= 0): ?>
+                                <span class="product-card-flag product-card-flag-out">Out of stock</span>
+                            <?php elseif ($p['stock_quantity'] <= 5): ?>
+                                <span class="product-card-flag">Only <?= (int)$p['stock_quantity'] ?> left</span>
+                            <?php endif; ?>
                         </div>
                         <div class="product-card-body">
-                            <span class="badge badge-secondary" style="align-self: flex-start;"><?= sanitize($p['category']) ?></span>
+                            <span class="product-card-brand"><?= sanitize($p['brand']) ?> &middot; <?= sanitize($p['category']) ?></span>
                             <div class="product-card-title"><?= sanitize($p['name']) ?></div>
-                            <div class="product-card-price"><?= format_currency($p['price']) ?></div>
-                            <?php if ($p['stock_quantity'] <= 0): ?>
-                                <span class="badge badge-danger" style="align-self: flex-start;">Out of Stock</span>
-                            <?php else: ?>
-                                <span style="font-size: 0.8rem; color: var(--text-muted);"><?= (int)$p['stock_quantity'] ?> in stock</span>
-                            <?php endif; ?>
+                            <div class="product-card-foot">
+                                <div class="product-card-price"><?= format_currency($p['price']) ?></div>
+                                <span class="product-card-cta"><?= icon('arrow-right', 16) ?></span>
+                            </div>
                         </div>
                     </a>
                 <?php endforeach; ?>

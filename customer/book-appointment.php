@@ -77,15 +77,15 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="container" style="max-width: 680px; margin: 0 auto;">
             <div class="card animate-fade-in" style="padding: 2.25rem;">
                 <div class="card-header">
-                    <h3 class="card-title">📅 Schedule Repair Drop-Off</h3>
-                    <a href="<?= BASE_URL ?>/customer/dashboard.php" class="btn btn-secondary btn-sm">← Back</a>
+                    <h3 class="card-title"><?= icon('calendar') ?> Schedule Repair Drop-Off</h3>
+                    <a href="<?= BASE_URL ?>/customer/dashboard.php" class="btn btn-secondary btn-sm"><?= icon('arrow-left') ?> Back</a>
                 </div>
 
                 <?= render_flash_messages() ?>
 
                 <?php if (!empty($error)): ?>
                     <div class="alert alert-danger">
-                        <span class="alert-icon">✕</span>
+                        <span class="alert-icon"><?= icon('x-circle') ?></span>
                         <span class="alert-text"><?= sanitize($error) ?></span>
                     </div>
                 <?php endif; ?>

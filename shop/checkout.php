@@ -116,77 +116,85 @@ $pageTitle = "Checkout";
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section style="padding: 2.5rem 0 4rem 0;">
-    <div class="container" style="max-width: 960px;">
-        <h1 style="margin-bottom: 1.5rem;">Checkout 🧾</h1>
+<section class="shop-page">
+    <div class="container" style="max-width: 1120px;">
+        <div class="shop-page-head">
+            <div>
+                <h1>Checkout</h1>
+                <p>Choose how you'd like to receive your order.</p>
+            </div>
+            <?= checkout_steps(2) ?>
+        </div>
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-2" style="gap: 1.5rem; align-items: start;">
-            <div class="card">
-                <div class="card-header"><h3 class="card-title">🚚 Fulfillment</h3></div>
-                <form action="<?= BASE_URL ?>/shop/checkout.php" method="POST" id="checkout-form">
-                    <?= csrf_field() ?>
-
-                    <div class="form-group">
-                        <label class="form-label">How would you like to receive your order? *</label>
-                        <div style="display: flex; gap: 1rem;">
-                            <label style="display: flex; align-items: center; gap: 0.5rem; flex: 1; padding: 0.85rem; border: 1px solid var(--border-glass); border-radius: var(--radius-sm); cursor: pointer;">
-                                <input type="radio" name="fulfillment_type" value="Pickup" checked onchange="document.getElementById('address-group').style.display='none'">
-                                Pickup at Store
-                            </label>
-                            <label style="display: flex; align-items: center; gap: 0.5rem; flex: 1; padding: 0.85rem; border: 1px solid var(--border-glass); border-radius: var(--radius-sm); cursor: pointer;">
-                                <input type="radio" name="fulfillment_type" value="Delivery" onchange="document.getElementById('address-group').style.display='block'">
-                                Home Delivery
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="form-group" id="address-group" style="display: none;">
-                        <label class="form-label" for="shipping_address">Delivery Address *</label>
-                        <textarea id="shipping_address" name="shipping_address" class="form-control" placeholder="Street, City, State, ZIP"><?= sanitize($defaultAddress) ?></textarea>
-                    </div>
-
-                    <div class="alert alert-info">
-                        <span class="alert-icon">ℹ</span>
-                        <span class="alert-text">Payment is <strong>Cash on Delivery / Pay at Pickup</strong> — no online payment required.</span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-block btn-lg">Place Order</button>
-                </form>
-            </div>
+        <form action="<?= BASE_URL ?>/shop/checkout.php" method="POST" id="checkout-form" class="split-main-aside-wide">
+            <?= csrf_field() ?>
 
             <div class="card">
-                <div class="card-header"><h3 class="card-title">🛒 Order Summary</h3></div>
-                <div class="table-responsive">
-                    <table class="table">
-                        <tbody>
-                            <?php foreach ($items as $item): $p = $item['product']; ?>
-                                <tr>
-                                    <td><?= sanitize($p['name']) ?> &times; <?= $item['quantity'] ?></td>
-                                    <td style="text-align: right;"><?= format_currency($item['subtotal']) ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                        <tfoot>
-                            <tr><td>Subtotal</td><td style="text-align: right;"><?= format_currency($subtotal) ?></td></tr>
-                            <?php if ($displayTaxRate > 0): ?>
-                                <tr><td>Tax (<?= sanitize((string)$displayTaxRate) ?>%)</td><td style="text-align: right;"><?= format_currency($displayTax) ?></td></tr>
-                            <?php endif; ?>
-                        </tfoot>
-                    </table>
+                <div class="card-header"><h3 class="card-title"><?= icon('truck') ?> Fulfillment</h3></div>
+
+                <div class="form-group">
+                    <span class="form-label">How would you like to receive your order? *</span>
+                    <div class="option-cards">
+                        <label class="option-card">
+                            <input type="radio" name="fulfillment_type" value="Pickup" checked onchange="document.getElementById('address-group').style.display='none'">
+                            <span class="option-card-body">
+                                <span class="option-card-title"><?= icon('map-pin') ?> Pickup at Store</span>
+                                <span class="option-card-text">Collect from the workshop and pay at the counter.</span>
+                            </span>
+                        </label>
+                        <label class="option-card">
+                            <input type="radio" name="fulfillment_type" value="Delivery" onchange="document.getElementById('address-group').style.display='block'">
+                            <span class="option-card-body">
+                                <span class="option-card-title"><?= icon('truck') ?> Home Delivery</span>
+                                <span class="option-card-text">Delivered to your address, cash on delivery.</span>
+                            </span>
+                        </label>
+                    </div>
                 </div>
-                <div class="card-footer">
-                    <span>Total Due</span>
-                    <strong style="font-size: 1.4rem; color: var(--primary);"><?= format_currency($displayTotal) ?></strong>
+
+                <div class="form-group" id="address-group" style="display: none;">
+                    <label class="form-label" for="shipping_address">Delivery Address *</label>
+                    <textarea id="shipping_address" name="shipping_address" class="form-control" placeholder="Street, City, State, ZIP"><?= sanitize($defaultAddress) ?></textarea>
+                </div>
+
+                <div class="alert alert-info" style="margin-bottom: 0;">
+                    <span class="alert-icon"><?= icon('info') ?></span>
+                    <span class="alert-text">Payment is <strong>Cash on Delivery / Pay at Pickup</strong>, so no online payment is required.</span>
                 </div>
             </div>
-        </div>
+
+            <aside class="card summary-card">
+                <h3 class="summary-title">Order Summary</h3>
+                <ul class="summary-items">
+                    <?php foreach ($items as $item): $p = $item['product']; ?>
+                        <li>
+                            <span class="summary-item-thumb">
+                                <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="">
+                                <span class="summary-item-qty"><?= (int)$item['quantity'] ?></span>
+                            </span>
+                            <span class="summary-item-name"><?= sanitize($p['name']) ?></span>
+                            <span class="summary-item-price"><?= format_currency($item['subtotal']) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+                <dl class="summary-rows">
+                    <div><dt>Subtotal</dt><dd><?= format_currency($subtotal) ?></dd></div>
+                    <?php if ($displayTaxRate > 0): ?>
+                        <div><dt>Tax (<?= sanitize((string)$displayTaxRate) ?>%)</dt><dd><?= format_currency($displayTax) ?></dd></div>
+                    <?php endif; ?>
+                </dl>
+                <div class="summary-total"><span>Total Due</span><strong><?= format_currency($displayTotal) ?></strong></div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block"><?= icon('check') ?> Place Order</button>
+                <a href="<?= BASE_URL ?>/shop/cart.php" class="summary-back"><?= icon('arrow-left', 14) ?> Back to cart</a>
+            </aside>
+        </form>
     </div>
 </section>
 

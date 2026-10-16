@@ -34,13 +34,13 @@ require_once __DIR__ . '/../includes/header.php';
         <?= render_flash_messages() ?>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-            <h2>My <span class="gradient-text">Shop Orders</span> 📦</h2>
-            <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary">🛍️ Continue Shopping</a>
+            <h2>My <span class="gradient-text">Shop Orders</span></h2>
+            <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary"><?= icon('shopping-bag') ?> Continue Shopping</a>
         </div>
 
         <?php if (empty($orders)): ?>
             <div class="card" style="text-align: center; padding: 3rem;">
-                <p style="color: var(--text-muted); margin-bottom: 1.25rem;">You haven't placed any shop orders yet.</p>
+                <?= empty_state('package', "You haven't placed any shop orders yet.") ?>
                 <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary">Browse Products</a>
             </div>
         <?php else: ?>
@@ -62,10 +62,10 @@ require_once __DIR__ . '/../includes/header.php';
                             <tbody>
                                 <?php foreach ($items as $item): ?>
                                     <tr>
-                                        <td style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <td style="align-items: center;"><div class="row-actions">
                                             <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($item['image_path'] ?: 'products/accessory.jpg') ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 6px; padding: 4px;">
                                             <?= sanitize($item['name']) ?> &times; <?= (int)$item['quantity'] ?>
-                                        </td>
+                                        </div></td>
                                         <td style="text-align: right;"><?= format_currency($item['subtotal']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -77,7 +77,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <span style="font-size: 0.85rem; color: var(--text-secondary);">
                             <?= $order['fulfillment_type'] === 'Delivery' ? 'Delivering to: ' . sanitize($order['shipping_address']) : 'Pickup at store' ?>
                         </span>
-                        <strong style="font-size: 1.2rem; color: var(--primary);"><?= format_currency($order['total_amount']) ?></strong>
+                        <strong style="font-size: 1.2rem; color: var(--text-primary);"><?= format_currency($order['total_amount']) ?></strong>
                     </div>
                 </div>
             <?php endforeach; ?>

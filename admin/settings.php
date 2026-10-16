@@ -52,7 +52,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="container" style="max-width: 740px; margin: 0 auto;">
             <div class="card animate-fade-in" style="padding: 2.25rem;">
                 <div class="card-header">
-                    <h3 class="card-title">⚙️ System &amp; Workshop Configuration</h3>
+                    <h3 class="card-title"><?= icon('settings') ?> System &amp; Workshop Configuration</h3>
                 </div>
 
                 <?= render_flash_messages() ?>

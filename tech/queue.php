@@ -50,7 +50,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2>Open <span class="gradient-text">Job Queue</span> 📋</h2>
+                <h2>Open <span class="gradient-text">Job Queue</span></h2>
                 <p style="color: var(--text-secondary); font-size: 0.95rem;">Unassigned repair jobs available to claim. First come, first served.</p>
             </div>
             <a href="<?= BASE_URL ?>/tech/dashboard.php" class="btn btn-secondary btn-sm">My Workshop Board</a>
@@ -58,11 +58,11 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">🆕 Unassigned Jobs (<?= count($queue) ?>)</h3>
+                <h3 class="card-title"><?= icon('inbox') ?> Unassigned Jobs (<?= count($queue) ?>)</h3>
             </div>
 
             <?php if (empty($queue)): ?>
-                <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">No unassigned jobs right now. Check back soon.</p>
+                <?= empty_state('inbox', 'No unassigned jobs right now. Check back soon.', 'New intakes will show up here for any technician to claim.') ?>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table">

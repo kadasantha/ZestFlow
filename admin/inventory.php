@@ -65,17 +65,17 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-3" style="gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="grid split-main-aside" style="gap: 1.5rem; margin-bottom: 2rem; align-items: start;">
             <!-- Inventory Table (2 cols) -->
-            <div style="grid-column: span 2;">
+            <div style="min-width: 0;">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">📦 Parts &amp; Hardware Inventory (<?= count($items) ?> Items)</h3>
+                        <h3 class="card-title"><?= icon('package') ?> Parts &amp; Hardware Inventory (<?= count($items) ?> Items)</h3>
                     </div>
 
                     <div class="table-responsive">
@@ -115,7 +115,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div>
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">➕ Add New Part</h3>
+                        <h3 class="card-title"><?= icon('plus') ?> Add New Part</h3>
                     </div>
 
                     <form action="<?= BASE_URL ?>/admin/inventory.php" method="POST">

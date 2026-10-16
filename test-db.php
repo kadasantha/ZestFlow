@@ -33,15 +33,15 @@ try {
 <div class="container" style="margin-top: 3rem; margin-bottom: 4rem;">
     <div class="card animate-fade-in">
         <div class="card-header">
-            <h3 class="card-title">⚙️ ZestFlow System Diagnostic &amp; DB Connection Test</h3>
+            <h3 class="card-title"><?= icon('settings') ?> ZestFlow System Diagnostic &amp; DB Connection Test</h3>
             <a href="<?= BASE_URL ?>/index.php" class="btn btn-outline btn-sm">Return Home</a>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 1.5rem;">
             <!-- Connection Status -->
-            <div style="display: flex; align-items: center; gap: 1rem; padding: 1.25rem; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
-                <div style="font-size: 2rem;">
-                    <?= $dbConnected ? '🟢' : '🔴' ?>
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1.25rem; background: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+                <div style="color: <?= $dbConnected ? 'var(--status-success)' : 'var(--status-danger)' ?>;">
+                    <?= $dbConnected ? icon('check-circle', 32) : icon('x-circle', 32) ?>
                 </div>
                 <div>
                     <h4 style="margin-bottom: 0.25rem;">
@@ -71,7 +71,7 @@ try {
                     <?php foreach ($stats as $tableName => $recordCount): ?>
                         <div class="stat-card" style="padding: 1rem;">
                             <div class="stat-icon-wrapper" style="width: 40px; height: 40px; font-size: 1.2rem;">
-                                📁
+                                <?= icon('folder') ?>
                             </div>
                             <div class="stat-info">
                                 <h4><?= sanitize($tableName) ?></h4>
@@ -83,10 +83,10 @@ try {
                     <?php endforeach; ?>
                 </div>
 
-                <div style="padding: 1.25rem; background: rgba(0, 210, 255, 0.05); border: 1px solid rgba(0, 210, 255, 0.2); border-radius: var(--radius-sm); margin-top: 1rem;">
+                <div style="padding: 1.25rem; background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); margin-top: 1rem;">
                     <h5 style="color: var(--primary); margin-bottom: 0.5rem;">Quick Next Action:</h5>
                     <p style="font-size: 0.9rem; color: var(--text-secondary);">
-                        If your tables show 0 records or error "table doesn't exist", ensure you imported <a href="<?= BASE_URL ?>/database/schema.sql" style="color: #FFF; text-decoration: underline;"><code>database/schema.sql</code></a> into phpMyAdmin.
+                        If your tables show 0 records or error "table doesn't exist", ensure you imported <a href="<?= BASE_URL ?>/database/schema.sql" style="text-decoration: underline;"><code>database/schema.sql</code></a> into phpMyAdmin.
                     </p>
                 </div>
             <?php endif; ?>

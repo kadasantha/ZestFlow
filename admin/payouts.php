@@ -44,11 +44,11 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">💸 Technician Payout Requests (<?= count($requests) ?>)</h3>
+                <h3 class="card-title"><?= icon('banknote') ?> Technician Payout Requests (<?= count($requests) ?>)</h3>
             </div>
 
             <?php if (empty($requests)): ?>
-                <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">No payout requests yet.</p>
+                <?= empty_state('banknote', 'No payout requests yet.', 'Technician payout requests will appear here.') ?>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table">

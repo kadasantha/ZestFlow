@@ -59,7 +59,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?= render_flash_messages() ?>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-            <h2>Daily <span class="gradient-text">Summary Report</span> 📈</h2>
+            <h2>Daily <span class="gradient-text">Summary Report</span></h2>
             <form action="<?= BASE_URL ?>/admin/reports.php" method="GET" style="display: flex; gap: 0.75rem;">
                 <input type="date" name="date" class="form-control" value="<?= sanitize($date) ?>" max="<?= date('Y-m-d') ?>" onchange="this.form.submit()">
             </form>
@@ -67,26 +67,26 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card" style="margin-bottom: 2rem; text-align: center; padding: 2rem;">
             <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">Total Cash Collected on <?= format_date($date) ?></span>
-            <div style="font-size: 2.75rem; font-weight: 800; color: var(--status-success); font-family: var(--font-heading); margin-top: 0.25rem;"><?= format_currency($grandTotalCollected) ?></div>
+            <div style="font-size: 2.75rem; font-weight: 800; color: var(--text-primary); font-family: var(--font-heading); letter-spacing: -0.03em; margin-top: 0.25rem;"><?= format_currency($grandTotalCollected) ?></div>
         </div>
 
         <div class="grid grid-cols-2" style="gap: 1.5rem;">
             <!-- Shop Section -->
             <div class="card">
-                <div class="card-header"><h3 class="card-title">🛍️ Shop</h3></div>
+                <div class="card-header"><h3 class="card-title"><?= icon('shopping-bag') ?> Shop</h3></div>
                 <div class="grid grid-cols-2" style="gap: 1rem; margin-bottom: 1.25rem;">
                     <div class="stat-card">
-                        <div class="stat-icon-wrapper">📦</div>
+                        <div class="stat-icon-wrapper"><?= icon('package') ?></div>
                         <div class="stat-info">
                             <h4>Orders Placed</h4>
                             <div class="stat-value"><?= (int)$shopOrderCount ?></div>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">💵</div>
+                        <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);"><?= icon('banknote') ?></div>
                         <div class="stat-info">
                             <h4>Cash Collected</h4>
-                            <div class="stat-value" style="color: var(--status-success);"><?= format_currency($shopCollected) ?></div>
+                            <div class="stat-value"><?= format_currency($shopCollected) ?></div>
                         </div>
                     </div>
                 </div>
@@ -101,20 +101,20 @@ require_once __DIR__ . '/../includes/header.php';
 
             <!-- Repair Section -->
             <div class="card">
-                <div class="card-header"><h3 class="card-title">🛠️ Repair</h3></div>
+                <div class="card-header"><h3 class="card-title"><?= icon('wrench') ?> Repair</h3></div>
                 <div class="grid grid-cols-2" style="gap: 1rem; margin-bottom: 1.25rem;">
                     <div class="stat-card">
-                        <div class="stat-icon-wrapper">✅</div>
+                        <div class="stat-icon-wrapper"><?= icon('check-circle') ?></div>
                         <div class="stat-info">
                             <h4>Jobs Completed</h4>
                             <div class="stat-value"><?= $jobsCompletedCount ?></div>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">💵</div>
+                        <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);"><?= icon('banknote') ?></div>
                         <div class="stat-info">
                             <h4>Cash Collected</h4>
-                            <div class="stat-value" style="color: var(--status-success);"><?= format_currency($repairCollected) ?></div>
+                            <div class="stat-value"><?= format_currency($repairCollected) ?></div>
                         </div>
                     </div>
                 </div>

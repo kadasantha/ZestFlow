@@ -43,7 +43,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">👥 User &amp; Staff Directory</h3>
+                <h3 class="card-title"><?= icon('users') ?> User &amp; Staff Directory</h3>
             </div>
 
             <div class="table-responsive">
@@ -66,11 +66,11 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td>#<?= $u['user_id'] ?></td>
                                 <td>
                                     <?php if ($u['role_id'] == ROLE_ADMIN): ?>
-                                        <span class="badge badge-danger">👑 <?= sanitize($u['role_name']) ?></span>
+                                        <span class="badge badge-danger"><?= icon('shield') ?> <?= sanitize($u['role_name']) ?></span>
                                     <?php elseif ($u['role_id'] == ROLE_TECHNICIAN): ?>
-                                        <span class="badge badge-warning">🔧 <?= sanitize($u['role_name']) ?></span>
+                                        <span class="badge badge-warning"><?= icon('wrench') ?> <?= sanitize($u['role_name']) ?></span>
                                     <?php else: ?>
-                                        <span class="badge badge-info">👤 <?= sanitize($u['role_name']) ?></span>
+                                        <span class="badge badge-info"><?= icon('user') ?> <?= sanitize($u['role_name']) ?></span>
                                     <?php endif; ?>
                                 </td>
                                 <td><strong><?= sanitize($u['full_name']) ?></strong></td>

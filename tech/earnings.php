@@ -68,30 +68,30 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
 
-        <h2 style="margin-bottom: 2rem;">My <span class="gradient-text">Commission Earnings</span> 💰</h2>
+        <h2 style="margin-bottom: 2rem;">My <span class="gradient-text">Commission Earnings</span></h2>
 
         <div class="grid grid-cols-3" style="margin-bottom: 2rem;">
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">💵</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);"><?= icon('banknote') ?></div>
                 <div class="stat-info">
                     <h4>Total Commission Earned</h4>
-                    <div class="stat-value" style="color: var(--status-success);"><?= format_currency($totalEarned) ?></div>
+                    <div class="stat-value"><?= format_currency($totalEarned) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);">⏳</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);"><?= icon('hourglass') ?></div>
                 <div class="stat-info">
                     <h4>Pending / Paid Requests</h4>
-                    <div class="stat-value" style="color: var(--status-warning);"><?= format_currency($totalClaimed) ?></div>
+                    <div class="stat-value"><?= format_currency($totalClaimed) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper">✅</div>
+                <div class="stat-icon-wrapper"><?= icon('check-circle') ?></div>
                 <div class="stat-info">
                     <h4>Available to Request</h4>
                     <div class="stat-value"><?= format_currency($availableBalance) ?></div>
@@ -102,9 +102,9 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="grid grid-cols-3" style="gap: 1.5rem; align-items: start;">
             <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 1.5rem;">
                 <div class="card">
-                    <div class="card-header"><h3 class="card-title">🛠️ Completed Jobs</h3></div>
+                    <div class="card-header"><h3 class="card-title"><?= icon('wrench') ?> Completed Jobs</h3></div>
                     <?php if (empty($completedJobs)): ?>
-                        <p style="color: var(--text-muted); padding: 1rem 0;">No completed jobs yet.</p>
+                        <?= empty_state('check-circle', 'No completed jobs yet.', 'Commission is earned when a job you handled is completed.') ?>
                     <?php else: ?>
                         <div class="table-responsive">
                             <table class="table">
@@ -128,9 +128,9 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3 class="card-title">📜 Payout Request History</h3></div>
+                    <div class="card-header"><h3 class="card-title"><?= icon('history') ?> Payout Request History</h3></div>
                     <?php if (empty($payoutRequests)): ?>
-                        <p style="color: var(--text-muted); padding: 1rem 0;">You haven't requested any payouts yet.</p>
+                        <?= empty_state('history', "You haven't requested any payouts yet.") ?>
                     <?php else: ?>
                         <div class="table-responsive">
                             <table class="table">
@@ -154,9 +154,9 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="card">
-                <div class="card-header"><h3 class="card-title">💳 Request Payout</h3></div>
+                <div class="card-header"><h3 class="card-title"><?= icon('credit-card') ?> Request Payout</h3></div>
                 <?php if ($availableBalance <= 0): ?>
-                    <p style="color: var(--text-muted);">No available balance to request right now.</p>
+                    <?= empty_state('wallet', 'No available balance to request right now.') ?>
                 <?php else: ?>
                     <form action="<?= BASE_URL ?>/tech/earnings.php" method="POST">
                         <?= csrf_field() ?>

@@ -168,14 +168,14 @@ require_once __DIR__ . '/../includes/header.php';
         <?= render_flash_messages() ?>
 
         <?php if (!empty($error)): ?>
-            <div class="alert alert-danger"><span class="alert-icon">✕</span><span class="alert-text"><?= sanitize($error) ?></span></div>
+            <div class="alert alert-danger"><span class="alert-icon"><?= icon('x-circle') ?></span><span class="alert-text"><?= sanitize($error) ?></span></div>
         <?php endif; ?>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-            <h2>🧾 POS <span class="gradient-text">Terminal</span></h2>
+            <h2>POS <span class="gradient-text">Terminal</span></h2>
             <div style="display: flex; gap: 0.5rem;">
-                <a href="<?= BASE_URL ?>/pos/terminal.php?mode=shop" class="btn <?= $mode === 'shop' ? 'btn-primary' : 'btn-secondary' ?> btn-sm">🛍️ Shop Sale</a>
-                <a href="<?= BASE_URL ?>/pos/terminal.php?mode=repair" class="btn <?= $mode === 'repair' ? 'btn-primary' : 'btn-secondary' ?> btn-sm">🛠️ Repair Payment</a>
+                <a href="<?= BASE_URL ?>/pos/terminal.php?mode=shop" class="btn <?= $mode === 'shop' ? 'btn-primary' : 'btn-secondary' ?> btn-sm"><?= icon('shopping-bag') ?> Shop Sale</a>
+                <a href="<?= BASE_URL ?>/pos/terminal.php?mode=repair" class="btn <?= $mode === 'repair' ? 'btn-primary' : 'btn-secondary' ?> btn-sm"><?= icon('wrench') ?> Repair Payment</a>
             </div>
         </div>
 
@@ -183,7 +183,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="grid grid-cols-3" style="gap: 1.5rem; align-items: start;">
                 <div style="grid-column: span 2;">
                     <div class="card">
-                        <div class="card-header"><h3 class="card-title">🛒 Add Product</h3></div>
+                        <div class="card-header"><h3 class="card-title"><?= icon('shopping-cart') ?> Add Product</h3></div>
                         <form action="<?= BASE_URL ?>/pos/terminal.php?mode=shop" method="POST" style="display: flex; gap: 0.75rem; align-items: flex-end; margin-bottom: 1.5rem;">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="pos_add_item">
@@ -204,7 +204,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </form>
 
                         <?php if (empty($cartItems)): ?>
-                            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">No items added yet.</p>
+                            <?= empty_state('shopping-cart', 'No items added yet.', 'Select a product above to start the sale.') ?>
                         <?php else: ?>
                             <div class="table-responsive">
                                 <table class="table">
@@ -221,7 +221,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                         <?= csrf_field() ?>
                                                         <input type="hidden" name="action" value="pos_remove_item">
                                                         <input type="hidden" name="product_id" value="<?= $p['product_id'] ?>">
-                                                        <button type="submit" class="btn btn-danger btn-sm">✕</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm"><?= icon('x') ?></button>
                                                     </form>
                                                 </td>
                                             </tr>
@@ -234,7 +234,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3 class="card-title">💳 Checkout</h3></div>
+                    <div class="card-header"><h3 class="card-title"><?= icon('credit-card') ?> Checkout</h3></div>
                     <form action="<?= BASE_URL ?>/pos/terminal.php?mode=shop" method="POST">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="pos_complete_sale">
@@ -251,7 +251,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                         <div style="text-align: center; margin: 1.5rem 0;">
                             <div style="font-size: 0.8rem; color: var(--text-secondary);">Total Due (Cash)</div>
-                            <div style="font-size: 2.2rem; font-weight: 800; color: var(--primary);"><?= format_currency($cartTotal) ?></div>
+                            <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.03em;"><?= format_currency($cartTotal) ?></div>
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-block btn-lg" <?= empty($cartItems) ? 'disabled' : '' ?>>Complete Sale</button>
@@ -267,7 +267,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php else: ?>
             <div class="card" style="max-width: 640px; margin: 0 auto;">
-                <div class="card-header"><h3 class="card-title">🛠️ Look Up Repair Invoice</h3></div>
+                <div class="card-header"><h3 class="card-title"><?= icon('wrench') ?> Look Up Repair Invoice</h3></div>
                 <form action="<?= BASE_URL ?>/pos/terminal.php" method="GET" style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
                     <input type="hidden" name="mode" value="repair">
                     <input type="text" name="lookup" class="form-control" placeholder="Job ID or Invoice Number" value="<?= sanitize($_GET['lookup'] ?? '') ?>" required>
@@ -275,12 +275,12 @@ require_once __DIR__ . '/../includes/header.php';
                 </form>
 
                 <?php if ($foundInvoice): ?>
-                    <div style="padding: 1.25rem; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); border: 1px solid var(--border-glass); margin-bottom: 1.25rem;">
+                    <div style="padding: 1.25rem; background: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-glass); margin-bottom: 1.25rem;">
                         <p><strong class="font-mono"><?= sanitize($foundInvoice['invoice_number']) ?></strong> &middot; <?= sanitize($foundInvoice['job_id']) ?></p>
                         <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;"><?= sanitize($foundInvoice['customer_name']) ?> &middot; <?= sanitize($foundInvoice['device_brand']) ?> <?= sanitize($foundInvoice['device_model']) ?></p>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
                             <div>Status: <?= get_invoice_status_badge($foundInvoice['payment_status']) ?></div>
-                            <strong style="font-size: 1.3rem; color: var(--primary);"><?= format_currency($foundInvoice['total_amount']) ?></strong>
+                            <strong style="font-size: 1.3rem; color: var(--text-primary);"><?= format_currency($foundInvoice['total_amount']) ?></strong>
                         </div>
                     </div>
 

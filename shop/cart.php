@@ -39,85 +39,95 @@ $pageTitle = "Your Cart";
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section style="padding: 2.5rem 0 4rem 0;">
-    <div class="container" style="max-width: 960px;">
-        <h1 style="margin-bottom: 1.5rem;">Your <span class="gradient-text">Cart</span> 🛒</h1>
+<section class="shop-page">
+    <div class="container" style="max-width: 1120px;">
+        <div class="shop-page-head">
+            <div>
+                <h1>Shopping Cart</h1>
+                <p><?= empty($items) ? 'Your cart is empty.' : count($items) . ' item' . (count($items) === 1 ? '' : 's') . ' in your cart' ?></p>
+            </div>
+            <?= checkout_steps(1) ?>
+        </div>
 
         <?= render_flash_messages() ?>
 
         <?php if (empty($items)): ?>
-            <div class="card" style="text-align: center; padding: 3rem;">
-                <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">Your cart is empty.</p>
-                <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary">Browse Products</a>
+            <div class="card">
+                <?= empty_state('shopping-cart', 'Your cart is empty', 'Browse laptops, desktops and accessories to add items.') ?>
+                <div style="text-align: center; margin: -0.75rem 0 1rem;">
+                    <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary"><?= icon('shopping-bag') ?> Browse Products</a>
+                </div>
             </div>
         <?php else: ?>
-            <div class="card">
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($items as $item): $p = $item['product']; ?>
-                                <tr>
-                                    <td>
-                                        <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                            <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="" style="width: 48px; height: 48px; object-fit: contain; background: var(--bg-surface-elevated); border-radius: 8px; padding: 4px;">
-                                            <div>
-                                                <strong><?= sanitize($p['name']) ?></strong><br>
-                                                <span style="font-size: 0.78rem; color: var(--text-muted);"><?= sanitize($p['category']) ?></span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><?= format_currency($p['price']) ?></td>
-                                    <td>
-                                        <form action="<?= BASE_URL ?>/shop/cart.php" method="POST" style="display: flex; gap: 0.4rem;">
+            <div class="split-main-aside-wide">
+                <!-- Line items -->
+                <div class="card" style="padding: 0;">
+                    <ul class="line-items">
+                        <?php foreach ($items as $item): $p = $item['product']; ?>
+                            <li class="line-item">
+                                <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="line-item-thumb">
+                                    <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="">
+                                </a>
+                                <div class="line-item-info">
+                                    <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="line-item-name"><?= sanitize($p['name']) ?></a>
+                                    <div class="line-item-meta"><?= sanitize($p['category']) ?> &middot; <?= format_currency($p['price']) ?> each</div>
+                                    <div class="line-item-actions">
+                                        <form action="<?= BASE_URL ?>/shop/cart.php" method="POST" class="qty-form">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="update_quantity">
                                             <input type="hidden" name="product_id" value="<?= $p['product_id'] ?>">
-                                            <input type="number" name="quantity" class="form-control cart-qty-input" value="<?= $item['quantity'] ?>" min="1" max="<?= (int)$p['stock_quantity'] ?>">
+                                            <label class="sr-only" for="qty-<?= $p['product_id'] ?>">Quantity</label>
+                                            <input type="number" id="qty-<?= $p['product_id'] ?>" name="quantity" class="form-control cart-qty-input" value="<?= $item['quantity'] ?>" min="1" max="<?= (int)$p['stock_quantity'] ?>">
                                             <button type="submit" class="btn btn-secondary btn-sm">Update</button>
                                         </form>
-                                    </td>
-                                    <td><strong><?= format_currency($item['subtotal']) ?></strong></td>
-                                    <td>
                                         <form action="<?= BASE_URL ?>/shop/cart.php" method="POST">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="remove_item">
                                             <input type="hidden" name="product_id" value="<?= $p['product_id'] ?>">
-                                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                            <button type="submit" class="btn-link-danger"><?= icon('x', 14) ?> Remove</button>
                                         </form>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="card-footer">
-                    <form action="<?= BASE_URL ?>/shop/cart.php" method="POST">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="clear_cart">
-                        <button type="submit" class="btn btn-secondary btn-sm">Clear Cart</button>
-                    </form>
-                    <div style="text-align: right;">
-                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Order Total</div>
-                        <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);"><?= format_currency($total) ?></div>
+                                    </div>
+                                </div>
+                                <div class="line-item-total"><?= format_currency($item['subtotal']) ?></div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <div class="line-items-foot">
+                        <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-secondary btn-sm"><?= icon('arrow-left') ?> Continue Shopping</a>
+                        <form action="<?= BASE_URL ?>/shop/cart.php" method="POST">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="clear_cart">
+                            <button type="submit" class="btn-link-danger">Clear cart</button>
+                        </form>
                     </div>
                 </div>
-            </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
-                <?php if ($user && $user['role_id'] === ROLE_CUSTOMER): ?>
-                    <a href="<?= BASE_URL ?>/shop/checkout.php" class="btn btn-primary btn-lg">Proceed to Checkout →</a>
-                <?php elseif ($user): ?>
-                    <div class="alert alert-warning" style="margin: 0;">
-                        <span class="alert-icon">⚠</span>
-                        <span class="alert-text">Only customer accounts can check out. Sign in with a customer account to purchase.</span>
-                    </div>
-                <?php else: ?>
-                    <a href="<?= BASE_URL ?>/auth/login.php?redirect=checkout" class="btn btn-primary btn-lg">Sign In to Checkout →</a>
-                <?php endif; ?>
+                <!-- Summary -->
+                <aside class="card summary-card">
+                    <h3 class="summary-title">Order Summary</h3>
+                    <dl class="summary-rows">
+                        <div><dt>Subtotal</dt><dd><?= format_currency($total) ?></dd></div>
+                        <div><dt>Delivery</dt><dd>Chosen at checkout</dd></div>
+                    </dl>
+                    <div class="summary-total"><span>Total</span><strong><?= format_currency($total) ?></strong></div>
+
+                    <?php if ($user && $user['role_id'] === ROLE_CUSTOMER): ?>
+                        <a href="<?= BASE_URL ?>/shop/checkout.php" class="btn btn-primary btn-lg btn-block">Proceed to Checkout <?= icon('arrow-right') ?></a>
+                    <?php elseif ($user): ?>
+                        <div class="alert alert-warning" style="margin: 0;">
+                            <span class="alert-icon"><?= icon('alert-triangle') ?></span>
+                            <span class="alert-text">Only customer accounts can check out. Sign in with a customer account to purchase.</span>
+                        </div>
+                    <?php else: ?>
+                        <a href="<?= BASE_URL ?>/auth/login.php?redirect=checkout" class="btn btn-primary btn-lg btn-block">Sign In to Checkout <?= icon('arrow-right') ?></a>
+                    <?php endif; ?>
+
+                    <ul class="summary-assurances">
+                        <li><?= icon('banknote') ?> Cash on delivery or pay at pickup</li>
+                        <li><?= icon('shield-check') ?> Warranty-backed hardware</li>
+                        <li><?= icon('truck') ?> Store pickup or home delivery</li>
+                    </ul>
+                </aside>
             </div>
         <?php endif; ?>
     </div>

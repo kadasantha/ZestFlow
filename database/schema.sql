@@ -83,6 +83,7 @@ CREATE TABLE `system_settings` (
 CREATE TABLE `appointments` (
     `appointment_id` INT AUTO_INCREMENT PRIMARY KEY,
     `customer_id` INT NOT NULL,
+    `technician_id` INT NULL,
     `device_type` VARCHAR(100) NOT NULL,
     `device_model` VARCHAR(150) NOT NULL,
     `issue_description` TEXT NOT NULL,
@@ -95,7 +96,11 @@ CREATE TABLE `appointments` (
     CONSTRAINT `fk_appointments_customer` 
         FOREIGN KEY (`customer_id`) REFERENCES `users` (`user_id`) 
         ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_appointments_technician`
+        FOREIGN KEY (`technician_id`) REFERENCES `users` (`user_id`)
+        ON DELETE SET NULL ON UPDATE CASCADE,
     INDEX `idx_appointments_customer` (`customer_id`),
+    INDEX `idx_appointments_technician` (`technician_id`),
     INDEX `idx_appointments_date_status` (`appointment_date`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

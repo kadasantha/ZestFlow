@@ -34,11 +34,11 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">🧾 Billing &amp; Payment Receipts</h3>
+                <h3 class="card-title"><?= icon('receipt') ?> Billing &amp; Payment Receipts</h3>
             </div>
 
             <?php if (empty($invoices)): ?>
-                <p style="color: var(--text-muted); padding: 1.5rem 0; text-align: center;">No invoices generated for your account yet.</p>
+                <?= empty_state('receipt', 'No invoices generated for your account yet.', 'Invoices appear here once a repair or order is billed.') ?>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table">

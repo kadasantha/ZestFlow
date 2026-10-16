@@ -38,153 +38,140 @@ if (!empty($searchQuery)) {
 
 $featuredProducts = Database::getConnection()->query("SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC LIMIT 4")->fetchAll();
 
+// Icon + short label for each of the 5 visible tracker stages
+$stageSteps = [
+    ['inbox',          'Received'],
+    ['activity',       'Diagnostic'],
+    ['clipboard-list', 'Approval'],
+    ['settings',       'In-Repair'],
+    ['check-circle',   'Ready'],
+];
+
 $pageTitle = "Hardware Sales & 5-Stage Repair Tracking";
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="hero-bg-grid"></div>
-    <div class="hero-glow hero-glow-1"></div>
-    <div class="hero-glow hero-glow-2"></div>
+<?php
+// Hero slides: banner art lives in assets/images/hero/ (1920x760, products on the right, left side kept dark for copy)
+$bookUrl = is_logged_in() ? BASE_URL . '/customer/book-appointment.php' : BASE_URL . '/auth/register.php';
+$heroSlides = [
+    [
+        'image'   => 'hero-shop.webp',
+        'eyebrow' => 'Gaming laptops in stock',
+        'title'   => 'Play harder on <span class="text-brand">RTX 4060</span> laptops.',
+        'text'    => 'ASUS ROG, MSI and more, ready to take home today. Pay cash on delivery or at pickup.',
+        'ctas'    => [
+            ['Shop Laptops', BASE_URL . '/shop/index.php?category=Laptop', 'btn-primary', 'shopping-bag'],
+            ['Browse All Products', BASE_URL . '/shop/index.php', 'btn-secondary', null],
+        ],
+    ],
+    [
+        'image'   => 'hero-repair.webp',
+        'eyebrow' => 'Repair workshop',
+        'title'   => 'Expert repairs, <span class="text-brand">down to the component.</span>',
+        'text'    => 'Certified technicians diagnose the real fault, quote it upfront, and only start once you approve.',
+        'ctas'    => [
+            ['Book a Repair', $bookUrl, 'btn-primary', 'calendar'],
+            ['How It Works', '#services', 'btn-secondary', null],
+        ],
+    ],
+    [
+        'image'   => 'hero-tracking.webp',
+        'eyebrow' => 'Live repair tracking',
+        'title'   => 'Follow your repair <span class="text-brand">from intake to pickup.</span>',
+        'text'    => 'Every job moves through five visible stages. Check the status any time with your Job ID.',
+        'ctas'    => [
+            ['Track a Repair', '#tracker', 'btn-primary', 'search'],
+            ['Book a Repair', $bookUrl, 'btn-secondary', null],
+        ],
+    ],
+    [
+        'image'   => 'hero-upgrades.webp',
+        'eyebrow' => 'Upgrades & components',
+        'title'   => 'More speed with <span class="text-brand">DDR5 &amp; NVMe</span> upgrades.',
+        'text'    => 'RAM kits, Gen4 SSDs and full builds from trusted brands, with workshop support behind every part.',
+        'ctas'    => [
+            ['Shop Components', BASE_URL . '/shop/index.php?category=RAM', 'btn-primary', 'cpu'],
+            ['Browse Storage', BASE_URL . '/shop/index.php?category=Storage', 'btn-secondary', null],
+        ],
+    ],
+];
+?>
 
-    <div class="container">
-        <div class="hero-layout">
-            <!-- Left: Copy & CTAs -->
-            <div class="animate-fade-in">
-                <div class="hero-eyebrow">
-                    <span class="hero-eyebrow-dot"></span>
-                    <span class="hero-eyebrow-text">Shop &amp; Repair, All in One Place</span>
-                </div>
-
-                <h1 class="hero-title">
-                    Premium Hardware, <span class="gradient-text">Repaired &amp; Sold</span> with Total Transparency.
-                </h1>
-
-                <p class="hero-subtitle">
-                    Shop laptops, desktops &amp; accessories, or drop off a device for repair — track every diagnostic step live, approve quotes online, and pay cash on delivery or pickup.
-                </p>
-
-                <div class="hero-cta-row">
-                    <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-primary btn-lg">
-                        🛍️ Shop Now
-                    </a>
-                    <a href="#tracker" class="btn btn-accent btn-lg">
-                        🔍 Track Repair Status
-                    </a>
-                    <?php if (is_logged_in()): ?>
-                        <a href="<?= BASE_URL ?>/customer/book-appointment.php" class="btn btn-outline btn-lg">
-                            📅 Book Service
-                        </a>
-                    <?php else: ?>
-                        <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-outline btn-lg">
-                            ⚡ Create Account
-                        </a>
-                    <?php endif; ?>
-                </div>
-
-                <div class="hero-badge-row">
-                    <span class="hero-trust-badge">🛡️ 90-Day Repair Warranty</span>
-                    <span class="hero-trust-badge">🚚 Pickup &amp; Delivery</span>
-                    <span class="hero-trust-badge">🔧 Certified Technicians</span>
-                    <span class="hero-trust-badge">💳 Cash on Delivery</span>
-                </div>
-
-                <div class="hero-stats-row">
-                    <div>
-                        <div class="hero-stat-value">5-Stage</div>
-                        <div class="hero-stat-label">Transparent Repair Process</div>
-                    </div>
-                    <div>
-                        <div class="hero-stat-value">100%</div>
-                        <div class="hero-stat-label">Diagnostic Transparency</div>
-                    </div>
-                    <div>
-                        <div class="hero-stat-value">COD</div>
-                        <div class="hero-stat-label">Pay on Pickup or Delivery</div>
+<!-- Hero Slider -->
+<section class="hero-slider" aria-roledescription="carousel" aria-label="Featured" data-interval="6000">
+    <div class="hero-slides">
+        <?php foreach ($heroSlides as $i => $slide): ?>
+            <div class="hero-slide <?= $i === 0 ? 'is-active' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= $i + 1 ?> of <?= count($heroSlides) ?>" <?= $i === 0 ? '' : 'aria-hidden="true"' ?>>
+                <img class="hero-slide-img" src="<?= BASE_URL ?>/assets/images/hero/<?= $slide['image'] ?>" alt="" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+                <div class="hero-slide-shade"></div>
+                <div class="container hero-slide-inner">
+                    <div class="hero-copy">
+                        <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span><?= $slide['eyebrow'] ?></span>
+                        <?php $tag = $i === 0 ? 'h1' : 'h2'; ?>
+                        <<?= $tag ?> class="hero-title"><?= $slide['title'] ?></<?= $tag ?>>
+                        <p class="hero-subtitle"><?= $slide['text'] ?></p>
+                        <div class="hero-cta-row">
+                            <?php foreach ($slide['ctas'] as [$label, $href, $cls, $ic]): ?>
+                                <a href="<?= $href ?>" class="btn <?= $cls ?> btn-lg" <?= $i === 0 ? '' : 'tabindex="-1"' ?>><?= $ic ? icon($ic) . ' ' : '' ?><?= $label ?></a>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
                 </div>
             </div>
+        <?php endforeach; ?>
+    </div>
 
-            <!-- Right: Floating Visual Composition -->
-            <div class="hero-visual">
-                <div class="hero-visual-glow"></div>
-
-                <div class="hero-device-card">
-                    <span style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">Live Repair Tracker</span>
-                    <div class="hero-device-screen">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span class="font-mono" style="font-size: 0.85rem; color: #FFF;">JOB-20260914-A1B2</span>
-                            <span class="badge badge-primary" style="font-size: 0.65rem;">In-Repair</span>
-                        </div>
-                        <div class="hero-mini-tracker">
-                            <div class="hero-mini-dot done"></div>
-                            <div class="hero-mini-dot done"></div>
-                            <div class="hero-mini-dot done"></div>
-                            <div class="hero-mini-dot"></div>
-                            <div class="hero-mini-dot"></div>
-                        </div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Dell XPS 15 9500</span>
-                        <strong style="font-size: 0.9rem; color: var(--primary);">$97.00</strong>
-                    </div>
-                </div>
-
-                <div class="hero-float-card hero-float-card-1">
-                    <div class="hero-float-icon" style="background: var(--status-success-bg); color: var(--status-success);">🛒</div>
-                    <div>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #FFF;">ZestBook Pro 14"</div>
-                        <div style="font-size: 0.78rem; color: var(--primary); font-weight: 700;">$1,099.00</div>
-                    </div>
-                </div>
-
-                <div class="hero-float-card hero-float-card-2">
-                    <div class="hero-float-icon" style="background: rgba(0, 210, 255, 0.12); color: var(--primary);">🔧</div>
-                    <div>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #FFF;">Certified Technician</div>
-                        <div style="font-size: 0.72rem; color: var(--text-muted);">Verified &amp; Insured</div>
-                    </div>
-                </div>
-
-                <div class="hero-float-card hero-float-card-3">
-                    <div class="hero-float-icon" style="background: var(--status-warning-bg); color: var(--status-warning);">🛡️</div>
-                    <div>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #FFF;">90-Day Warranty</div>
-                        <div style="font-size: 0.72rem; color: var(--text-muted);">On every repair job</div>
-                    </div>
-                </div>
-            </div>
+    <!-- Controls -->
+    <div class="container hero-controls">
+        <div class="hero-dots" role="tablist" aria-label="Choose slide">
+            <?php foreach ($heroSlides as $i => $slide): ?>
+                <button type="button" class="hero-dot <?= $i === 0 ? 'is-active' : '' ?>" role="tab" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" aria-label="Show slide <?= $i + 1 ?>" data-slide="<?= $i ?>"><span class="hero-dot-fill"></span></button>
+            <?php endforeach; ?>
+        </div>
+        <div class="hero-arrows">
+            <button type="button" class="hero-arrow" data-dir="-1" aria-label="Previous slide"><?= icon('arrow-left') ?></button>
+            <button type="button" class="hero-arrow" data-dir="1" aria-label="Next slide"><?= icon('arrow-right') ?></button>
         </div>
     </div>
 </section>
 
-<!-- Live Repair Search & Tracker Widget Section -->
-<section id="tracker" style="padding: 2.5rem 0 4rem 0;">
-    <div class="container" style="max-width: 960px;">
-        <div class="card animate-fade-in" style="padding: 2.5rem; border-color: rgba(0, 210, 255, 0.3); box-shadow: 0 15px 40px -10px rgba(0,0,0,0.6);">
-            <div style="text-align: center; margin-bottom: 2rem;">
-                <h3 style="font-size: 1.75rem; margin-bottom: 0.5rem;">
-                    Live Repair <span class="gradient-text">Status Tracker</span>
-                </h3>
-                <p style="color: var(--text-secondary); font-size: 0.95rem;">
-                    Enter your <strong>Job ID</strong> (e.g. <code>JOB-20260901-0001</code>) or <strong>Device Serial Number</strong>
-                </p>
-            </div>
+<!-- Trust strip -->
+<section class="trust-strip">
+    <div class="container trust-strip-inner">
+        <span class="trust-item"><?= icon('shield-check') ?><span><strong>90-day warranty</strong> on every repair</span></span>
+        <span class="trust-item"><?= icon('wrench') ?><span><strong>Certified</strong> technicians</span></span>
+        <span class="trust-item"><?= icon('truck') ?><span><strong>Pickup</strong> or home delivery</span></span>
+        <span class="trust-item"><?= icon('banknote') ?><span><strong>Cash</strong> on delivery</span></span>
+    </div>
+</section>
 
+<script src="<?= BASE_URL ?>/assets/js/hero-slider.js" defer></script>
+
+<!-- Live Repair Search & Tracker Widget Section -->
+<section id="tracker" class="section" style="padding-bottom: 3.5rem;">
+    <div class="container" style="max-width: 920px;">
+        <div class="section-head" style="margin-bottom: 1.75rem;">
+            <span class="eyebrow">Repair Status</span>
+            <h2>Track your repair</h2>
+            <p>Enter your <strong>Job ID</strong> (e.g. <code>JOB-20260901-0001</code>) or the device <strong>serial number</strong>.</p>
+        </div>
+
+        <div class="tracker-panel animate-fade-in">
             <!-- Search Form -->
-            <form action="<?= BASE_URL ?>/index.php#tracker" method="GET" style="margin-bottom: 1.5rem;">
-                <div style="display: flex; gap: 0.75rem; max-width: 640px; margin: 0 auto;">
-                    <input type="text" name="job_query" class="form-control" placeholder="e.g. JOB-20260901-0001 or SN-DELL-8849201" value="<?= sanitize($searchQuery) ?>" required style="font-size: 1.05rem; padding: 0.85rem 1.25rem;">
-                    <button type="submit" class="btn btn-primary" style="padding: 0 1.75rem;">
-                        Search
-                    </button>
+            <form action="<?= BASE_URL ?>/index.php#tracker" method="GET">
+                <div class="tracker-search">
+                    <div class="input-icon-wrap">
+                        <?= icon('search') ?>
+                        <input type="text" name="job_query" class="form-control" placeholder="JOB-20260901-0001 or SN-DELL-8849201" value="<?= sanitize($searchQuery) ?>" required aria-label="Job ID or serial number">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Track Status</button>
                 </div>
             </form>
 
             <?php if (!empty($searchError)): ?>
-                <div class="alert alert-warning" style="max-width: 640px; margin: 0 auto;">
-                    <span class="alert-icon">⚠</span>
+                <div class="alert alert-warning" style="margin: 1.25rem 0 0;">
+                    <span class="alert-icon"><?= icon('alert-triangle') ?></span>
                     <span class="alert-text"><?= $searchError ?></span>
                 </div>
             <?php endif; ?>
@@ -200,78 +187,62 @@ require_once __DIR__ . '/includes/header.php';
                     }
                     $progressPct = min(100, max(0, ($currentIndex / 4) * 100));
                 ?>
-                <div style="margin-top: 2rem; padding: 2rem; background: rgba(9, 13, 22, 0.75); border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="job-result">
+                    <div class="job-result-head">
                         <div>
-                            <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700;">
-                                Job Card Reference
-                            </span>
-                            <h4 style="font-size: 1.4rem; color: #FFF; font-family: var(--font-mono); margin-top: 0.2rem;">
-                                <?= sanitize($searchedJob['job_id']) ?>
-                            </h4>
-                            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.25rem;">
-                                Device: <strong><?= sanitize($searchedJob['device_brand']) ?> <?= sanitize($searchedJob['device_model']) ?></strong> (<?= sanitize($searchedJob['device_type']) ?>)
+                            <span class="meta-label">Job Card Reference</span>
+                            <h4 class="font-mono" style="font-size: 1.2rem; margin-top: 0.2rem;"><?= sanitize($searchedJob['job_id']) ?></h4>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                                <?= sanitize($searchedJob['device_brand']) ?> <?= sanitize($searchedJob['device_model']) ?> &middot; <?= sanitize($searchedJob['device_type']) ?>
                             </div>
                         </div>
-                        <div>
-                            <?= get_job_status_badge($searchedJob['status']) ?>
-                        </div>
+                        <div><?= get_job_status_badge($searchedJob['status']) ?></div>
                     </div>
 
-                    <!-- 5-Stage Tracker Visualizer -->
-                    <div class="repair-tracker">
-                        <div class="tracker-line">
-                            <div class="tracker-line-progress" style="width: <?= $progressPct ?>%;"></div>
+                    <div class="job-result-body">
+                        <!-- 5-Stage Tracker Visualizer (final stage only ever shows as completed) -->
+                        <div class="repair-tracker">
+                            <div class="tracker-line">
+                                <div class="tracker-line-progress" style="width: <?= $progressPct ?>%;"></div>
+                            </div>
+                            <?php foreach ($stageSteps as $i => [$stepIcon, $stepLabel]): ?>
+                                <?php
+                                    $stepState = '';
+                                    if ($currentIndex > $i || ($i === 4 && $currentIndex >= 4)) {
+                                        $stepState = 'completed';
+                                    } elseif ($currentIndex === $i) {
+                                        $stepState = 'active';
+                                    }
+                                ?>
+                                <div class="tracker-step <?= $stepState ?>">
+                                    <div class="tracker-icon"><?= icon($stepIcon) ?></div>
+                                    <span class="tracker-label"><?= $i + 1 ?>. <?= $stepLabel ?></span>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                        
-                        <div class="tracker-step <?= $currentIndex >= 0 ? ($currentIndex == 0 ? 'active' : 'completed') : '' ?>">
-                            <div class="tracker-icon">📥</div>
-                            <span class="tracker-label">1. Received</span>
-                        </div>
-                        <div class="tracker-step <?= $currentIndex >= 1 ? ($currentIndex == 1 ? 'active' : 'completed') : '' ?>">
-                            <div class="tracker-icon">🔬</div>
-                            <span class="tracker-label">2. Diagnostic</span>
-                        </div>
-                        <div class="tracker-step <?= $currentIndex >= 2 ? ($currentIndex == 2 ? 'active' : 'completed') : '' ?>">
-                            <div class="tracker-icon">📋</div>
-                            <span class="tracker-label">3. Approval</span>
-                        </div>
-                        <div class="tracker-step <?= $currentIndex >= 3 ? ($currentIndex == 3 ? 'active' : 'completed') : '' ?>">
-                            <div class="tracker-icon">⚙️</div>
-                            <span class="tracker-label">4. In-Repair</span>
-                        </div>
-                        <div class="tracker-step <?= $currentIndex >= 4 ? 'completed' : '' ?>">
-                            <div class="tracker-icon">✅</div>
-                            <span class="tracker-label">5. Ready</span>
-                        </div>
-                    </div>
 
-                    <!-- Job Diagnostic & Quote Information -->
-                    <div class="grid grid-cols-2" style="gap: 1.25rem; margin-top: 2rem;">
-                        <div style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
-                            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Reported Issue</span>
-                            <p style="font-size: 0.9rem; color: var(--text-primary); margin-top: 0.25rem;">
-                                <?= sanitize($searchedJob['reported_issue']) ?>
-                            </p>
+                        <!-- Job Diagnostic & Quote Information -->
+                        <div class="grid grid-cols-2" style="gap: 1rem;">
+                            <div class="meta-box">
+                                <span class="meta-label">Reported Issue</span>
+                                <p><?= sanitize($searchedJob['reported_issue']) ?></p>
+                            </div>
+                            <div class="meta-box">
+                                <span class="meta-label">Technician Diagnostic Notes</span>
+                                <p><?= !empty($searchedJob['diagnostic_notes']) ? sanitize($searchedJob['diagnostic_notes']) : 'Diagnosis in progress by service technician.' ?></p>
+                            </div>
                         </div>
-                        <div style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
-                            <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Technician Diagnostic Notes</span>
-                            <p style="font-size: 0.9rem; color: var(--text-primary); margin-top: 0.25rem;">
-                                <?= !empty($searchedJob['diagnostic_notes']) ? sanitize($searchedJob['diagnostic_notes']) : 'Diagnosis in progress by service technician.' ?>
-                            </p>
-                        </div>
-                    </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
-                        <div>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Intake Timestamp:</span>
-                            <strong style="font-size: 0.85rem; color: #FFF; margin-left: 0.35rem;"><?= format_datetime($searchedJob['received_at']) ?></strong>
-                        </div>
-                        <div>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Estimated Cost:</span>
-                            <strong style="font-size: 1.1rem; color: var(--primary); margin-left: 0.35rem;">
-                                <?= $searchedJob['estimated_cost'] ? format_currency($searchedJob['estimated_cost']) : 'Calculating...' ?>
-                            </strong>
+                        <div class="job-result-foot">
+                            <div>
+                                Received <strong style="color: var(--text-primary); margin-left: 0.25rem;"><?= format_datetime($searchedJob['received_at']) ?></strong>
+                            </div>
+                            <div>
+                                Estimated cost
+                                <strong style="font-size: 1.05rem; color: var(--text-primary); margin-left: 0.35rem;">
+                                    <?= $searchedJob['estimated_cost'] ? format_currency($searchedJob['estimated_cost']) : 'Pending diagnosis' ?>
+                                </strong>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -281,53 +252,55 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <!-- 5-Stage Repair Process Section -->
-<section id="services" style="padding: 3.5rem 0; background: rgba(16, 22, 38, 0.4); border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass);">
+<section id="services" class="section section-alt">
     <div class="container">
-        <div style="text-align: center; margin-bottom: 3rem;">
-            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary);">
-                Standard Operating Procedure
-            </span>
-            <h2 style="margin-top: 0.4rem;">The ZestFlow <span class="gradient-text">5-Stage Repair Workflow</span></h2>
-            <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0 auto;">
-                Every device brought into our workshop passes through rigorous quality checkpoints
-            </p>
+        <div class="section-head">
+            <span class="eyebrow">Standard Operating Procedure</span>
+            <h2>The 5-stage repair workflow</h2>
+            <p>Every device that enters the workshop passes the same documented quality checkpoints, and you can see each one.</p>
         </div>
 
-        <div class="grid grid-cols-5" style="gap: 1.25rem;">
-            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
-                <div class="icon-circle">📥</div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">1. Intake</h4>
-                <p style="font-size: 0.825rem; color: var(--text-secondary);">
-                    Physical inspection, serial logging, and issue registration into system.
-                </p>
+        <?php
+        $processSteps = [
+            ['inbox',          'Intake',           'Physical inspection, serial logging and issue registration in the system.'],
+            ['activity',       'Diagnostic',       'Component-level stress testing, teardown and root-cause diagnosis.'],
+            ['clipboard-list', 'Quote Approval',   'Itemised parts and labour quote sent to you for approval before work begins.'],
+            ['settings',       'In-Repair',        'OEM replacement parts installed, ultrasonic cleaning and micro-soldering.'],
+            ['check-circle',   'Ready for Pickup', 'Final QA benchmark, invoice generated and customer notified.'],
+        ];
+        ?>
+        <div class="process-grid">
+            <?php foreach ($processSteps as $i => [$stepIcon, $stepTitle, $stepText]): ?>
+                <div class="process-step">
+                    <span class="process-step-num">STAGE 0<?= $i + 1 ?></span>
+                    <div class="icon-circle"><?= icon($stepIcon) ?></div>
+                    <h4><?= $stepTitle ?></h4>
+                    <p><?= $stepText ?></p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-top: 3rem; gap: 2rem;">
+            <div class="feature-tile">
+                <div class="icon-circle" style="margin: 0;"><?= icon('file-text') ?></div>
+                <div>
+                    <h4>Transparent quotes</h4>
+                    <p>Nothing is repaired until you approve an itemised quote online.</p>
+                </div>
             </div>
-            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
-                <div class="icon-circle">🔬</div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">2. Diagnostic</h4>
-                <p style="font-size: 0.825rem; color: var(--text-secondary);">
-                    Component-level stress testing, teardown, and root cause diagnosis.
-                </p>
+            <div class="feature-tile">
+                <div class="icon-circle" style="margin: 0;"><?= icon('shield-check') ?></div>
+                <div>
+                    <h4>Warranty on every job</h4>
+                    <p>All repairs are covered by a 90-day parts and labour warranty.</p>
+                </div>
             </div>
-            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
-                <div class="icon-circle">📋</div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">3. Quote Approval</h4>
-                <p style="font-size: 0.825rem; color: var(--text-secondary);">
-                    Transparent parts breakdown &amp; labor quote sent for client approval.
-                </p>
-            </div>
-            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
-                <div class="icon-circle">⚙️</div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">4. In-Repair</h4>
-                <p style="font-size: 0.825rem; color: var(--text-secondary);">
-                    OEM replacement parts installation, ultrasonic cleaning &amp; soldering.
-                </p>
-            </div>
-            <div class="card" style="padding: 1.75rem 1.5rem; text-align: center;">
-                <div class="icon-circle">✅</div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">5. Ready for Pickup</h4>
-                <p style="font-size: 0.825rem; color: var(--text-secondary);">
-                    Final QA benchmark, invoice generated, and customer notified.
-                </p>
+            <div class="feature-tile">
+                <div class="icon-circle" style="margin: 0;"><?= icon('banknote') ?></div>
+                <div>
+                    <h4>Pay when it's done</h4>
+                    <p>Settle in cash on pickup or delivery, so there's nothing to pay up front.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -335,23 +308,21 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- Shop Teaser Section -->
 <?php if (!empty($featuredProducts)): ?>
-<section style="padding: 3.5rem 0;">
+<section class="section">
     <div class="container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div class="section-head-split">
             <div>
-                <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary);">
-                    New Arrivals
-                </span>
-                <h2 style="margin-top: 0.4rem;">Shop <span class="gradient-text">Laptops, Desktops &amp; Accessories</span></h2>
+                <span class="eyebrow">New Arrivals</span>
+                <h2>Laptops, desktops &amp; accessories</h2>
             </div>
-            <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-outline">Browse All Products →</a>
+            <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-outline">Browse all products <?= icon('arrow-right') ?></a>
         </div>
 
         <div class="grid grid-cols-4">
             <?php foreach ($featuredProducts as $p): ?>
                 <a href="<?= BASE_URL ?>/shop/product.php?id=<?= $p['product_id'] ?>" class="product-card">
                     <div class="product-card-image">
-                        <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($p['name']) ?>">
+                        <img src="<?= BASE_URL ?>/assets/images/<?= sanitize($p['image_path'] ?: 'products/accessory.jpg') ?>" alt="<?= sanitize($p['name']) ?>" loading="lazy">
                     </div>
                     <div class="product-card-body">
                         <span class="badge badge-secondary" style="align-self: flex-start;"><?= sanitize($p['category']) ?></span>
@@ -364,5 +335,25 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 <?php endif; ?>
+
+<!-- Call to Action -->
+<section class="section" style="padding-top: 0;">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <h3>Device acting up?</h3>
+                <p>Book a drop-off slot and follow the repair from intake to pickup.</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <?php if (is_logged_in()): ?>
+                    <a href="<?= BASE_URL ?>/customer/book-appointment.php" class="btn btn-primary btn-lg"><?= icon('calendar') ?> Book a Repair</a>
+                <?php else: ?>
+                    <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-primary btn-lg">Create Free Account</a>
+                    <a href="<?= BASE_URL ?>/auth/login.php" class="btn btn-chrome btn-lg">Sign In</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</section>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -125,16 +125,16 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span class="alert-icon">✕</span>
+                <span class="alert-icon"><?= icon('x-circle') ?></span>
                 <span class="alert-text"><?= sanitize($error) ?></span>
             </div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-3" style="gap: 1.5rem; align-items: start;">
-            <div style="grid-column: span 2;">
+        <div class="grid split-main-aside" style="gap: 1.5rem; align-items: start;">
+            <div style="min-width: 0;">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">🔧 Technicians (<?= count($technicians) ?>)</h3>
+                        <h3 class="card-title"><?= icon('wrench') ?> Technicians (<?= count($technicians) ?>)</h3>
                     </div>
                     <div class="table-responsive">
                         <table class="table">
@@ -150,7 +150,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <td><?= (int)$t['active_jobs'] ?></td>
                                         <td><?= (int)$t['completed_jobs'] ?></td>
                                         <td><?= $t['is_active'] ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Inactive</span>' ?></td>
-                                        <td style="display: flex; gap: 0.4rem;">
+                                        <td><div class="row-actions">
                                             <a href="<?= BASE_URL ?>/admin/technicians.php?edit=<?= $t['user_id'] ?>#tech-form" class="btn btn-secondary btn-sm">Edit</a>
                                             <form action="<?= BASE_URL ?>/admin/technicians.php" method="POST">
                                                 <?= csrf_field() ?>
@@ -158,7 +158,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                 <input type="hidden" name="user_id" value="<?= $t['user_id'] ?>">
                                                 <button type="submit" class="btn btn-secondary btn-sm"><?= $t['is_active'] ? 'Deactivate' : 'Activate' ?></button>
                                             </form>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -170,7 +170,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div id="tech-form">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title"><?= $editTech ? '✏️ Edit Technician' : '➕ Add Technician' ?></h3>
+                        <h3 class="card-title"><?= $editTech ? icon('pencil') . ' Edit Technician' : icon('plus') . ' Add Technician' ?></h3>
                         <?php if ($editTech): ?>
                             <a href="<?= BASE_URL ?>/admin/technicians.php" class="btn btn-secondary btn-sm">Cancel</a>
                         <?php endif; ?>

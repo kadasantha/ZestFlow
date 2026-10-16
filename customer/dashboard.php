@@ -24,9 +24,11 @@ $repairs = $jobStmt->fetchAll();
 
 // Fetch Appointments for this customer
 $aptStmt = $db->prepare("
-    SELECT * FROM appointments 
-    WHERE customer_id = :customer_id 
-    ORDER BY appointment_date DESC, appointment_time DESC
+    SELECT a.*, t.full_name AS technician_name
+    FROM appointments a
+    LEFT JOIN users t ON a.technician_id = t.user_id
+    WHERE a.customer_id = :customer_id
+    ORDER BY a.appointment_date DESC, a.appointment_time DESC
 ");
 $aptStmt->execute([':customer_id' => $user['id']]);
 $appointments = $aptStmt->fetchAll();
@@ -43,7 +45,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2>Welcome, <span class="gradient-text"><?= sanitize($user['name']) ?></span> 👋</h2>
+                <h2>Welcome, <span class="gradient-text"><?= sanitize($user['name']) ?></span></h2>
                 <p style="color: var(--text-secondary); font-size: 0.95rem;">Track your device repair statuses and scheduled drop-offs.</p>
             </div>
             <a href="<?= BASE_URL ?>/customer/book-appointment.php" class="btn btn-primary">
@@ -54,21 +56,21 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- KPI Summary Cards -->
         <div class="grid grid-cols-3" style="margin-bottom: 2rem;">
             <div class="stat-card">
-                <div class="stat-icon-wrapper">🛠️</div>
+                <div class="stat-icon-wrapper"><?= icon('wrench') ?></div>
                 <div class="stat-info">
                     <h4>Active Repairs</h4>
                     <div class="stat-value"><?= count(array_filter($repairs, fn($r) => !in_array($r['status'], ['Completed', 'Cancelled']))) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper">📅</div>
+                <div class="stat-icon-wrapper"><?= icon('calendar') ?></div>
                 <div class="stat-info">
                     <h4>Upcoming Appointments</h4>
                     <div class="stat-value"><?= count(array_filter($appointments, fn($a) => in_array($a['status'], ['Pending', 'Confirmed']))) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper">✅</div>
+                <div class="stat-icon-wrapper"><?= icon('check-circle') ?></div>
                 <div class="stat-info">
                     <h4>Completed Services</h4>
                     <div class="stat-value"><?= count(array_filter($repairs, fn($r) => $r['status'] === 'Completed')) ?></div>
@@ -79,7 +81,7 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Repairs List Table -->
         <div class="card" style="margin-bottom: 2rem;">
             <div class="card-header">
-                <h3 class="card-title">📱 My Repair Jobs</h3>
+                <h3 class="card-title"><?= icon('smartphone') ?> My Repair Jobs</h3>
             </div>
 
             <?php if (empty($repairs)): ?>
@@ -126,10 +128,10 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Appointments List -->
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">📅 My Appointments</h3>
+                <h3 class="card-title"><?= icon('calendar') ?> My Appointments</h3>
             </div>
             <?php if (empty($appointments)): ?>
-                <p style="color: var(--text-muted); padding: 1rem 0;">No appointments booked yet.</p>
+                <?= empty_state('calendar', 'No appointments booked yet.', 'Book a drop-off slot to get your device looked at.') ?>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table">
@@ -140,6 +142,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <th>Appointment Date</th>
                                 <th>Time</th>
                                 <th>Status</th>
+                                <th>Technician</th>
                                 <th>Notes</th>
                             </tr>
                         </thead>
@@ -151,7 +154,8 @@ require_once __DIR__ . '/../includes/header.php';
                                     <td><strong><?= format_date($apt['appointment_date']) ?></strong></td>
                                     <td><?= sanitize($apt['appointment_time']) ?></td>
                                     <td><?= get_appointment_status_badge($apt['status']) ?></td>
-                                    <td style="font-size: 0.85rem; color: var(--text-secondary);"><?= sanitize($apt['admin_notes'] ?? 'Pending review') ?></td>
+                                    <td><?= $apt['technician_name'] ? sanitize($apt['technician_name']) : '<span style="color: var(--text-muted);">To be assigned</span>' ?></td>
+                                    <td style="font-size: 0.85rem; color: var(--text-secondary);"><?= sanitize($apt['admin_notes'] ?: 'Pending review') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -60,12 +60,12 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2>Store Performance <span class="gradient-text">Analytics</span> 📊</h2>
+                <h2>Store Performance <span class="gradient-text">Analytics</span></h2>
                 <p style="color: var(--text-secondary); font-size: 0.95rem;">Real-time KPIs, financial revenue, and workshop diagnostics</p>
             </div>
             <div style="display: flex; gap: 0.75rem;">
-                <a href="<?= BASE_URL ?>/admin/reports.php" class="btn btn-secondary btn-sm">📈 Daily Report</a>
-                <a href="<?= BASE_URL ?>/admin/settings.php" class="btn btn-secondary btn-sm">⚙️ System Settings</a>
+                <a href="<?= BASE_URL ?>/admin/reports.php" class="btn btn-secondary btn-sm"><?= icon('trending-up') ?> Daily Report</a>
+                <a href="<?= BASE_URL ?>/admin/settings.php" class="btn btn-secondary btn-sm"><?= icon('settings') ?> System Settings</a>
                 <a href="<?= BASE_URL ?>/tech/job-intake.php" class="btn btn-primary btn-sm">+ Intake Repair</a>
             </div>
         </div>
@@ -73,55 +73,55 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Metric KPI Cards -->
         <div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">💰</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);"><?= icon('wallet') ?></div>
                 <div class="stat-info">
                     <h4>Repair Revenue (Paid)</h4>
-                    <div class="stat-value" style="color: var(--status-success);"><?= format_currency($totalRevenue) ?></div>
+                    <div class="stat-value"><?= format_currency($totalRevenue) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);">🛍️</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-success); background: var(--status-success-bg);"><?= icon('shopping-bag') ?></div>
                 <div class="stat-info">
                     <h4>Shop Revenue (Paid)</h4>
-                    <div class="stat-value" style="color: var(--status-success);"><?= format_currency($shopRevenue) ?></div>
+                    <div class="stat-value"><?= format_currency($shopRevenue) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper">🛠️</div>
+                <div class="stat-icon-wrapper"><?= icon('wrench') ?></div>
                 <div class="stat-info">
                     <h4>Active Repairs</h4>
                     <div class="stat-value"><?= number_format($activeJobsCount) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);">📦</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);"><?= icon('package') ?></div>
                 <div class="stat-info">
                     <h4>Pending Shop Orders</h4>
-                    <div class="stat-value" style="color: var(--status-warning);"><?= number_format($pendingOrders) ?></div>
+                    <div class="stat-value"><?= number_format($pendingOrders) ?></div>
                 </div>
             </div>
         </div>
 
         <div class="grid grid-cols-4" style="margin-bottom: 2rem;">
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);">📅</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);"><?= icon('calendar') ?></div>
                 <div class="stat-info">
                     <h4>Pending Bookings</h4>
-                    <div class="stat-value" style="color: var(--status-warning);"><?= number_format($pendingAppointments) ?></div>
+                    <div class="stat-value"><?= number_format($pendingAppointments) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-danger); background: var(--status-danger-bg);">⚠️</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-danger); background: var(--status-danger-bg);"><?= icon('alert-triangle') ?></div>
                 <div class="stat-info">
                     <h4>Low Stock Parts</h4>
-                    <div class="stat-value" style="color: var(--status-danger);"><?= number_format($lowStockCount) ?></div>
+                    <div class="stat-value <?= $lowStockCount > 0 ? 'is-alert' : '' ?>"><?= number_format($lowStockCount) ?></div>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon-wrapper" style="color: var(--status-info); background: var(--status-info-bg);">💸</div>
+                <div class="stat-icon-wrapper" style="color: var(--status-info); background: var(--status-info-bg);"><?= icon('banknote') ?></div>
                 <div class="stat-info">
                     <h4>Pending Payout Requests</h4>
-                    <div class="stat-value" style="color: var(--status-info);"><?= number_format($pendingPayouts) ?></div>
+                    <div class="stat-value"><?= number_format($pendingPayouts) ?></div>
                 </div>
             </div>
         </div>
@@ -131,7 +131,7 @@ require_once __DIR__ . '/../includes/header.php';
             <!-- Recent Repair Jobs -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">📱 Recent Repair Cards</h3>
+                    <h3 class="card-title"><?= icon('smartphone') ?> Recent Repair Cards</h3>
                     <a href="<?= BASE_URL ?>/admin/jobs.php" class="btn btn-outline btn-sm">View All</a>
                 </div>
                 <div class="table-responsive">
@@ -161,7 +161,7 @@ require_once __DIR__ . '/../includes/header.php';
             <!-- Recent Invoices -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">💳 Latest Invoices</h3>
+                    <h3 class="card-title"><?= icon('credit-card') ?> Latest Invoices</h3>
                     <a href="<?= BASE_URL ?>/admin/invoices.php" class="btn btn-outline btn-sm">View All</a>
                 </div>
                 <div class="table-responsive">
@@ -192,7 +192,7 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Recent Shop Orders -->
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">🛍️ Recent Shop Orders</h3>
+                <h3 class="card-title"><?= icon('shopping-bag') ?> Recent Shop Orders</h3>
                 <a href="<?= BASE_URL ?>/admin/orders.php" class="btn btn-outline btn-sm">View All</a>
             </div>
             <div class="table-responsive">
