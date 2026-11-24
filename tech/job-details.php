@@ -50,15 +50,41 @@ if ($user['role_id'] === ROLE_TECHNICIAN && (int)$job['technician_id'] !== (int)
 
 $error = '';
 
+// Closed jobs are read-only; once the invoice exists (Ready for Pickup) prices are frozen
+// so the invoice, the job and the technician's commission can never disagree.
+$jobIsClosed    = in_array($job['status'], ['Completed', 'Cancelled'], true);
+$pricingLocked  = $jobIsClosed || $job['status'] === 'Ready for Pickup';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
     $action = $_POST['action'] ?? '';
+
+    if ($jobIsClosed && in_array($action, ['update_details', 'add_part', 'advance_status', 'cancel_job'], true)) {
+        set_flash_message('warning', "Job <strong>" . sanitize($jobId) . "</strong> is {$job['status']} and can no longer be changed.");
+        redirect('/tech/job-details.php?id=' . urlencode($jobId));
+    }
+    if ($pricingLocked && $action === 'add_part') {
+        set_flash_message('warning', 'The invoice for this job has already been issued, so parts can no longer be added.');
+        redirect('/tech/job-details.php?id=' . urlencode($jobId));
+    }
 
     if ($action === 'update_details') {
         $diagnosticNotes = trim($_POST['diagnostic_notes'] ?? '');
         $estimatedCost   = (float)($_POST['estimated_cost'] ?? 0);
         $laborFee        = (float)($_POST['labor_fee'] ?? $job['labor_fee']);
         $customerApproved = isset($_POST['customer_approved']) ? 1 : 0;
+
+        // After invoicing only the notes may change; keep the billed figures as they are
+        if ($pricingLocked) {
+            $estimatedCost    = (float)$job['estimated_cost'];
+            $laborFee         = (float)$job['labor_fee'];
+            $customerApproved = (int)$job['customer_approved'];
+        }
+
+        if ($laborFee < 0 || $estimatedCost < 0) {
+            set_flash_message('danger', 'Labor fee and estimated cost cannot be negative.');
+            redirect('/tech/job-details.php?id=' . urlencode($jobId));
+        }
 
         $stmt = $db->prepare("
             UPDATE job_cards
@@ -103,14 +129,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':price'  => $item['selling_price']
                 ]);
 
-                $decrementStmt = $db->prepare("UPDATE inventory SET quantity = quantity - :qty WHERE item_id = :id");
-                $decrementStmt->execute([':qty' => $qty, ':id' => $itemId]);
+                // Guarded decrement: fails instead of going negative if another job took the last units
+                $decrementStmt = $db->prepare("UPDATE inventory SET quantity = quantity - :qty WHERE item_id = :id AND quantity >= :qty_check");
+                $decrementStmt->execute([':qty' => $qty, ':id' => $itemId, ':qty_check' => $qty]);
+                if ($decrementStmt->rowCount() === 0) {
+                    throw new RuntimeException("Insufficient stock for {$item['part_name']}; it was just used on another job.");
+                }
 
                 $db->commit();
-                set_flash_message('success', "Added {$qty}x {$item['part_name']} to this job.");
-            } catch (PDOException $e) {
+                set_flash_message('success', "Added {$qty}x " . sanitize($item['part_name']) . " to this job.");
+            } catch (PDOException $e) { // must precede RuntimeException: PDOException extends it
                 $db->rollBack();
                 $error = 'Failed to add part: ' . $e->getMessage();
+            } catch (RuntimeException $e) {
+                $db->rollBack();
+                $error = $e->getMessage();
             }
         }
 
@@ -310,17 +343,17 @@ require_once __DIR__ . '/../includes/header.php';
 
                         <div class="grid grid-cols-2" style="gap: 1rem;">
                             <div class="form-group">
-                                <label class="form-label" for="labor_fee">Labor Fee ($)</label>
-                                <input type="number" step="0.01" id="labor_fee" name="labor_fee" class="form-control" value="<?= sanitize((string)$job['labor_fee']) ?>" <?= $isClosed ? 'disabled' : '' ?>>
+                                <label class="form-label" for="labor_fee">Labor Fee (Rs.)</label>
+                                <input type="number" step="0.01" id="labor_fee" name="labor_fee" class="form-control" value="<?= sanitize((string)$job['labor_fee']) ?>" <?= $pricingLocked ? 'disabled' : '' ?> min="0">
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="estimated_cost">Estimated / Quoted Cost ($)</label>
-                                <input type="number" step="0.01" id="estimated_cost" name="estimated_cost" class="form-control" value="<?= sanitize((string)$job['estimated_cost']) ?>" <?= $isClosed ? 'disabled' : '' ?>>
+                                <label class="form-label" for="estimated_cost">Estimated / Quoted Cost (Rs.)</label>
+                                <input type="number" step="0.01" id="estimated_cost" name="estimated_cost" class="form-control" value="<?= sanitize((string)$job['estimated_cost']) ?>" <?= $pricingLocked ? 'disabled' : '' ?> min="0">
                             </div>
                         </div>
 
                         <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--text-secondary); margin: 0.75rem 0 1.25rem 0;">
-                            <input type="checkbox" name="customer_approved" value="1" <?= $job['customer_approved'] ? 'checked' : '' ?> <?= $isClosed ? 'disabled' : '' ?>>
+                            <input type="checkbox" name="customer_approved" value="1" <?= $job['customer_approved'] ? 'checked' : '' ?> <?= $pricingLocked ? 'disabled' : '' ?>>
                             Customer has approved this diagnostic quote
                         </label>
 
@@ -360,7 +393,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <?= empty_state('package', 'No parts consumed yet.') ?>
                     <?php endif; ?>
 
-                    <?php if (!$isClosed): ?>
+                    <?php if (!$pricingLocked): ?>
                         <form action="<?= BASE_URL ?>/tech/job-details.php?id=<?= urlencode($jobId) ?>" method="POST" style="display: flex; gap: 0.75rem; align-items: flex-end;">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="add_part">

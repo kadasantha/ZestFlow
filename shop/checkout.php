@@ -80,7 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         INSERT INTO order_items (order_id, product_id, quantity, unit_price)
                         VALUES (:order_id, :product_id, :qty, :price)
                     ");
-                    $decrementStock = $db->prepare("UPDATE products SET stock_quantity = stock_quantity - :qty WHERE product_id = :id");
+                    // Guarded decrement: only succeeds if the stock is still there, so two
+                    // simultaneous buyers can never push a product below zero
+                    $decrementStock = $db->prepare("UPDATE products SET stock_quantity = stock_quantity - :qty WHERE product_id = :id AND stock_quantity >= :qty_check");
 
                     foreach ($items as $item) {
                         $insertItem->execute([
@@ -89,16 +91,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ':qty'        => $item['quantity'],
                             ':price'      => $item['product']['price']
                         ]);
-                        $decrementStock->execute([':qty' => $item['quantity'], ':id' => $item['product']['product_id']]);
+                        $decrementStock->execute([':qty' => $item['quantity'], ':id' => $item['product']['product_id'], ':qty_check' => $item['quantity']]);
+                        if ($decrementStock->rowCount() === 0) {
+                            throw new RuntimeException('Sorry, "' . $item['product']['name'] . '" just sold out. Please update your cart.');
+                        }
                     }
 
                     $db->commit();
                     cart_clear();
                     set_flash_message('success', "Order <strong>$orderId</strong> placed! Pay by cash on " . ($fulfillment === 'Delivery' ? 'delivery' : 'pickup') . ".");
                     redirect('/customer/orders.php');
-                } catch (PDOException $e) {
+                } catch (PDOException $e) { // must precede RuntimeException: PDOException extends it
                     $db->rollBack();
                     $error = 'Failed to place order: ' . $e->getMessage();
+                } catch (RuntimeException $e) {
+                    $db->rollBack();
+                    $error = $e->getMessage();
                 }
             }
         }

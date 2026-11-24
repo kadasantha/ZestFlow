@@ -162,7 +162,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="request_payout">
                         <div class="form-group">
-                            <label class="form-label" for="amount">Amount ($) — max <?= format_currency($availableBalance) ?></label>
+                            <label class="form-label" for="amount">Amount (Rs.) — max <?= format_currency($availableBalance) ?></label>
                             <input type="number" step="0.01" min="0.01" max="<?= $availableBalance ?>" id="amount" name="amount" class="form-control" value="<?= $availableBalance ?>" required>
                         </div>
                         <button type="submit" class="btn btn-primary btn-block">Submit Request</button>

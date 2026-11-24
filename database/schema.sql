@@ -338,7 +338,7 @@ INSERT INTO `system_settings` (`setting_key`, `setting_value`, `description`) VA
 ('store_phone', '+1 (555) 789-2345', 'Customer support hotline'),
 ('store_email', 'support@zestflow.com', 'Official support email address'),
 ('store_address', '104 Silicon Valley Ave, Tech District, CA 94025', 'Physical repair shop address'),
-('base_labor_fee', '45.00', 'Default baseline diagnostic & labor fee (USD)'),
+('base_labor_fee', '13500.00', 'Default baseline diagnostic & labor fee (LKR)'),
 ('daily_appointment_limit', '12', 'Maximum allowed booking slots per calendar day'),
 ('tax_rate', '0', 'Sales tax percentage applied to shop orders (0 = no tax)');
 
@@ -358,16 +358,16 @@ INSERT INTO `users` (`user_id`, `role_id`, `full_name`, `email`, `password_hash`
 
 -- 4. Insert 10 Inventory Replacement Items
 INSERT INTO `inventory` (`item_id`, `part_sku`, `part_name`, `category`, `cost_price`, `selling_price`, `quantity`, `min_threshold`) VALUES
-(1, 'NVME-1TB-980', 'Samsung 980 Pro 1TB NVMe PCIe 4.0 SSD', 'Storage', 65.00, 95.00, 25, 5),
-(2, 'SATA-500GB-MX', 'Crucial MX500 500GB 2.5 Inch SATA SSD', 'Storage', 28.00, 45.00, 30, 8),
-(3, 'RAM-DDR4-16G', 'Kingston Fury Beast 16GB DDR4 3200MHz', 'RAM', 30.00, 52.00, 40, 10),
-(4, 'RAM-DDR5-16G', 'Corsair Vengeance 16GB DDR5 5600MHz', 'RAM', 45.00, 75.00, 20, 5),
-(5, 'DISP-156-FHD', '15.6 Inch IPS 144Hz FHD Laptop Display Panel', 'Display', 55.00, 110.00, 12, 3),
-(6, 'DISP-140-FHD', '14.0 Inch Slim LED FHD Laptop Display Panel', 'Display', 48.00, 95.00, 15, 4),
-(7, 'BAT-DELL-56W', 'Dell XPS 13/15 56Wh OEM Replacement Battery', 'Battery', 35.00, 68.00, 18, 5),
-(8, 'FAN-GPU-90MM', 'Dual 90mm Hydro-Bearing GPU Cooler Fan Set', 'Cooling', 12.00, 28.00, 35, 8),
-(9, 'PSU-750W-GLD', 'Seasonic Focus 750W 80+ Gold Modular PSU', 'Power Supply', 70.00, 120.00, 14, 4),
-(10, 'TP-MX4-4G', 'Arctic MX-4 High-Performance Thermal Paste (4g)', 'Thermal Paste', 4.00, 12.00, 50, 15);
+(1, 'NVME-1TB-980', 'Samsung 980 Pro 1TB NVMe PCIe 4.0 SSD', 'Storage', 19500.00, 28500.00, 25, 5),
+(2, 'SATA-500GB-MX', 'Crucial MX500 500GB 2.5 Inch SATA SSD', 'Storage', 8400.00, 13500.00, 30, 8),
+(3, 'RAM-DDR4-16G', 'Kingston Fury Beast 16GB DDR4 3200MHz', 'RAM', 9000.00, 15600.00, 40, 10),
+(4, 'RAM-DDR5-16G', 'Corsair Vengeance 16GB DDR5 5600MHz', 'RAM', 13500.00, 22500.00, 20, 5),
+(5, 'DISP-156-FHD', '15.6 Inch IPS 144Hz FHD Laptop Display Panel', 'Display', 16500.00, 33000.00, 12, 3),
+(6, 'DISP-140-FHD', '14.0 Inch Slim LED FHD Laptop Display Panel', 'Display', 14400.00, 28500.00, 15, 4),
+(7, 'BAT-DELL-56W', 'Dell XPS 13/15 56Wh OEM Replacement Battery', 'Battery', 10500.00, 20400.00, 18, 5),
+(8, 'FAN-GPU-90MM', 'Dual 90mm Hydro-Bearing GPU Cooler Fan Set', 'Cooling', 3600.00, 8400.00, 35, 8),
+(9, 'PSU-750W-GLD', 'Seasonic Focus 750W 80+ Gold Modular PSU', 'Power Supply', 21000.00, 36000.00, 14, 4),
+(10, 'TP-MX4-4G', 'Arctic MX-4 High-Performance Thermal Paste (4g)', 'Thermal Paste', 1200.00, 3600.00, 50, 15);
 
 -- 5. Insert Sample Appointments
 INSERT INTO `appointments` (`appointment_id`, `customer_id`, `device_type`, `device_model`, `issue_description`, `appointment_date`, `appointment_time`, `status`, `admin_notes`) VALUES
@@ -378,49 +378,49 @@ INSERT INTO `appointments` (`appointment_id`, `customer_id`, `device_type`, `dev
 -- 6. Insert Sample Job Cards across the 5 Stages
 INSERT INTO `job_cards` (`job_id`, `appointment_id`, `customer_id`, `technician_id`, `device_type`, `device_brand`, `device_model`, `serial_number`, `physical_condition`, `reported_issue`, `diagnostic_notes`, `labor_fee`, `estimated_cost`, `status`, `customer_approved`, `received_at`, `completed_at`) VALUES
 -- Job 1: Ready for Pickup
-('JOB-20260901-0001', 1, 4, 2, 'Laptop', 'Dell', 'XPS 15 9500', 'SN-DELL-8849201', 'Minor scratches on aluminum top cover, rubber feet worn.', 'System throttles and abruptly shuts down under CPU load.', 'Dried thermal paste, heavy dust blocking exhaust heatsinks. Replaced thermal compound with Arctic MX-4 and performed full ultrasonic heatsink clean.', 45.00, 57.00, 'Ready for Pickup', 1, '2026-09-01 09:15:00', '2026-09-01 12:45:00'),
+('JOB-20260901-0001', 1, 4, 2, 'Laptop', 'Dell', 'XPS 15 9500', 'SN-DELL-8849201', 'Minor scratches on aluminum top cover, rubber feet worn.', 'System throttles and abruptly shuts down under CPU load.', 'Dried thermal paste, heavy dust blocking exhaust heatsinks. Replaced thermal compound with Arctic MX-4 and performed full ultrasonic heatsink clean.', 13500.00, 17100.00, 'Ready for Pickup', 1, '2026-09-01 09:15:00', '2026-09-01 12:45:00'),
 
 -- Job 2: In-Repair
-('JOB-20260901-0002', 2, 5, 3, 'Desktop Gaming PC', 'Custom PC', 'Ryzen 7 / RTX 3080', 'SN-CUST-7731904', 'Tempered glass side panel intact. Dust accumulation in front radiator.', 'Display artifacts and random BSOD during GPU heavy load.', 'Primary GPU fan bearing failed, causing VRAM thermal throttling at 105C. Replacing dual GPU fan assembly and re-pasting GPU core.', 55.00, 95.00, 'In-Repair', 1, '2026-09-01 10:30:00', NULL),
+('JOB-20260901-0002', 2, 5, 3, 'Desktop Gaming PC', 'Custom PC', 'Ryzen 7 / RTX 3080', 'SN-CUST-7731904', 'Tempered glass side panel intact. Dust accumulation in front radiator.', 'Display artifacts and random BSOD during GPU heavy load.', 'Primary GPU fan bearing failed, causing VRAM thermal throttling at 105C. Replacing dual GPU fan assembly and re-pasting GPU core.', 16500.00, 28500.00, 'In-Repair', 1, '2026-09-01 10:30:00', NULL),
 
 -- Job 3: Diagnostic
-('JOB-20260901-0003', NULL, 6, 2, 'Laptop', 'Lenovo', 'ThinkPad T14 Gen 2', 'SN-LEN-4491023', 'Clean condition, company asset tag removed.', 'Windows fails to boot, displays "2100: Detection error on Storage Device".', 'NVMe SSD failing SMART health check. Controller intermittent.', 45.00, 140.00, 'Diagnostic', 0, '2026-09-01 11:45:00', NULL);
+('JOB-20260901-0003', NULL, 6, 2, 'Laptop', 'Lenovo', 'ThinkPad T14 Gen 2', 'SN-LEN-4491023', 'Clean condition, company asset tag removed.', 'Windows fails to boot, displays "2100: Detection error on Storage Device".', 'NVMe SSD failing SMART health check. Controller intermittent.', 13500.00, 42000.00, 'Diagnostic', 0, '2026-09-01 11:45:00', NULL);
 
 -- 7. Insert Sample Job Parts Consumed
 INSERT INTO `job_parts` (`job_part_id`, `job_id`, `item_id`, `quantity`, `unit_price`) VALUES
 -- 1x Arctic MX-4 for JOB-20260901-0001
-(1, 'JOB-20260901-0001', 10, 1, 12.00),
+(1, 'JOB-20260901-0001', 10, 1, 3600.00),
 -- 1x Dual 90mm GPU Fan Set & 1x Thermal Paste for JOB-20260901-0002
-(2, 'JOB-20260901-0002', 8, 1, 28.00),
-(3, 'JOB-20260901-0002', 10, 1, 12.00);
+(2, 'JOB-20260901-0002', 8, 1, 8400.00),
+(3, 'JOB-20260901-0002', 10, 1, 3600.00);
 
 -- 8. Insert Sample Invoice for Ready for Pickup Job
 INSERT INTO `invoices` (`invoice_id`, `invoice_number`, `job_id`, `customer_id`, `labor_cost`, `parts_cost`, `tax_amount`, `discount_amount`, `total_amount`, `payment_status`, `payment_method`, `paid_at`, `notes`) VALUES
-(1, 'INV-20260901-0001', 'JOB-20260901-0001', 4, 45.00, 12.00, 0.00, 0.00, 57.00, 'Paid', 'Credit Card', '2026-09-01 13:00:00', 'Thermal overhaul service completed with 90-day warranty.');
+(1, 'INV-20260901-0001', 'JOB-20260901-0001', 4, 13500.00, 3600.00, 0.00, 0.00, 17100.00, 'Paid', 'Credit Card', '2026-09-01 13:00:00', 'Thermal overhaul service completed with 90-day warranty.');
 
 -- 9. Insert Shop Catalog Products
 INSERT INTO `products` (`product_id`, `sku`, `name`, `category`, `brand`, `description`, `price`, `stock_quantity`, `image_path`, `is_active`) VALUES
-(1, 'LAP-ZF-PRO14', 'ZestBook Pro 14" (Core i7, 16GB RAM, 512GB SSD)', 'Laptop', 'ZestFlow', 'A slim 14-inch aluminum-body laptop built for everyday productivity, with a crisp FHD IPS display and all-day battery life.', 1099.00, 12, 'products/laptop.jpg', 1),
-(2, 'LAP-DELL-XPS13', 'Dell XPS 13 Plus (Core i5, 16GB RAM, 512GB SSD)', 'Laptop', 'Dell', 'Compact premium ultrabook with a InfinityEdge display and a seamless glass haptic trackpad.', 1299.00, 8, 'products/laptop.jpg', 1),
-(3, 'LAP-ASUS-ROG16', 'ASUS ROG Strix G16 Gaming Laptop (RTX 4060)', 'Laptop', 'ASUS', '16-inch 165Hz gaming laptop with RTX 4060 graphics and advanced cooling for competitive frame rates.', 1499.00, 6, 'products/laptop.jpg', 1),
-(4, 'DSK-ZF-BUILD01', 'ZestFlow Builder Desktop (Ryzen 5, RTX 3060, 16GB)', 'Desktop', 'ZestFlow', 'Pre-built gaming & creator desktop tower, upgrade-ready with tool-free side panel access.', 999.00, 5, 'products/desktop.jpg', 1),
-(5, 'DSK-CUSTOM-WS01', 'Custom Workstation Tower (Core i9, 32GB, RTX 4070)', 'Desktop', 'Custom Build', 'High-performance workstation tower for 3D rendering, video editing, and heavy multitasking.', 2199.00, 3, 'products/desktop.jpg', 1),
-(6, 'MON-LG-27QHD', '27" QHD 165Hz Gaming Monitor', 'Monitor', 'LG', 'IPS panel with 1ms response time, HDR10 support, and adjustable ergonomic stand.', 249.00, 20, 'products/monitor.jpg', 1),
-(7, 'STO-SSNG-980P2T', 'Samsung 980 Pro 2TB NVMe PCIe 4.0 SSD', 'Storage', 'Samsung', 'Blazing-fast NVMe storage upgrade for laptops and desktops, up to 7000MB/s read speeds.', 149.00, 30, 'products/storage.jpg', 1),
-(8, 'RAM-CORS-32DDR5', 'Corsair Vengeance 32GB (2x16GB) DDR5 5600MHz Kit', 'RAM', 'Corsair', 'High-speed DDR5 memory kit for modern desktop platforms, plug-and-play with XMP profiles.', 89.00, 25, 'products/ram.jpg', 1),
-(9, 'ACC-LOGI-COMBO', 'Mechanical RGB Keyboard & Mouse Combo', 'Accessory', 'Logitech', 'Hot-swappable mechanical keyboard paired with a lightweight 16000 DPI RGB gaming mouse.', 59.00, 40, 'products/accessory.jpg', 1),
-(10, 'ACC-ANKER-DOCK', 'USB-C 10-in-1 Docking Station', 'Accessory', 'Anker', 'Expand any laptop with HDMI, Ethernet, SD card reader, and 100W Power Delivery pass-through.', 45.00, 35, 'products/accessory.jpg', 1);
+(1, 'LAP-ZF-PRO14', 'ZestBook Pro 14" (Core i7, 16GB RAM, 512GB SSD)', 'Laptop', 'ZestFlow', 'A slim 14-inch aluminum-body laptop built for everyday productivity, with a crisp FHD IPS display and all-day battery life.', 329700.00, 12, 'products/laptop.jpg', 1),
+(2, 'LAP-DELL-XPS13', 'Dell XPS 13 Plus (Core i5, 16GB RAM, 512GB SSD)', 'Laptop', 'Dell', 'Compact premium ultrabook with a InfinityEdge display and a seamless glass haptic trackpad.', 389700.00, 8, 'products/laptop.jpg', 1),
+(3, 'LAP-ASUS-ROG16', 'ASUS ROG Strix G16 Gaming Laptop (RTX 4060)', 'Laptop', 'ASUS', '16-inch 165Hz gaming laptop with RTX 4060 graphics and advanced cooling for competitive frame rates.', 449700.00, 6, 'products/laptop.jpg', 1),
+(4, 'DSK-ZF-BUILD01', 'ZestFlow Builder Desktop (Ryzen 5, RTX 3060, 16GB)', 'Desktop', 'ZestFlow', 'Pre-built gaming & creator desktop tower, upgrade-ready with tool-free side panel access.', 299700.00, 5, 'products/desktop.jpg', 1),
+(5, 'DSK-CUSTOM-WS01', 'Custom Workstation Tower (Core i9, 32GB, RTX 4070)', 'Desktop', 'Custom Build', 'High-performance workstation tower for 3D rendering, video editing, and heavy multitasking.', 659700.00, 3, 'products/desktop.jpg', 1),
+(6, 'MON-LG-27QHD', '27" QHD 165Hz Gaming Monitor', 'Monitor', 'LG', 'IPS panel with 1ms response time, HDR10 support, and adjustable ergonomic stand.', 74700.00, 20, 'products/monitor.jpg', 1),
+(7, 'STO-SSNG-980P2T', 'Samsung 980 Pro 2TB NVMe PCIe 4.0 SSD', 'Storage', 'Samsung', 'Blazing-fast NVMe storage upgrade for laptops and desktops, up to 7000MB/s read speeds.', 44700.00, 30, 'products/storage.jpg', 1),
+(8, 'RAM-CORS-32DDR5', 'Corsair Vengeance 32GB (2x16GB) DDR5 5600MHz Kit', 'RAM', 'Corsair', 'High-speed DDR5 memory kit for modern desktop platforms, plug-and-play with XMP profiles.', 26700.00, 25, 'products/ram.jpg', 1),
+(9, 'ACC-LOGI-COMBO', 'Mechanical RGB Keyboard & Mouse Combo', 'Accessory', 'Logitech', 'Hot-swappable mechanical keyboard paired with a lightweight 16000 DPI RGB gaming mouse.', 17700.00, 40, 'products/accessory.jpg', 1),
+(10, 'ACC-ANKER-DOCK', 'USB-C 10-in-1 Docking Station', 'Accessory', 'Anker', 'Expand any laptop with HDMI, Ethernet, SD card reader, and 100W Power Delivery pass-through.', 13500.00, 35, 'products/accessory.jpg', 1);
 
 -- 10. Insert Sample Shop Orders (Online + POS channels)
 INSERT INTO `orders` (`order_id`, `customer_id`, `channel`, `fulfillment_type`, `shipping_address`, `subtotal`, `tax_amount`, `discount_amount`, `total_amount`, `status`, `payment_status`, `payment_method`, `paid_at`, `notes`) VALUES
-('ORD-20260905-0001', 4, 'Online', 'Delivery', '450 West End Ave, Apt 4B, Cityville', 238.00, 0.00, 0.00, 238.00, 'Delivered', 'Paid', 'Cash on Delivery', '2026-09-06 15:20:00', NULL),
-('ORD-20260908-0001', 5, 'Online', 'Pickup', NULL, 1499.00, 0.00, 0.00, 1499.00, 'Pending', 'Unpaid', NULL, NULL, NULL),
-('ORD-20260909-0001', NULL, 'POS', 'Pickup', NULL, 104.00, 0.00, 0.00, 104.00, 'Completed', 'Paid', 'Cash', '2026-09-09 12:05:00', 'Walk-in counter sale.');
+('ORD-20260905-0001', 4, 'Online', 'Delivery', '450 West End Ave, Apt 4B, Cityville', 71400.00, 0.00, 0.00, 71400.00, 'Delivered', 'Paid', 'Cash on Delivery', '2026-09-06 15:20:00', NULL),
+('ORD-20260908-0001', 5, 'Online', 'Pickup', NULL, 449700.00, 0.00, 0.00, 449700.00, 'Pending', 'Unpaid', NULL, NULL, NULL),
+('ORD-20260909-0001', NULL, 'POS', 'Pickup', NULL, 31200.00, 0.00, 0.00, 31200.00, 'Completed', 'Paid', 'Cash', '2026-09-09 12:05:00', 'Walk-in counter sale.');
 
 -- 11. Insert Order Line Items
 INSERT INTO `order_items` (`order_id`, `product_id`, `quantity`, `unit_price`) VALUES
-('ORD-20260905-0001', 7, 1, 149.00),
-('ORD-20260905-0001', 8, 1, 89.00),
-('ORD-20260908-0001', 3, 1, 1499.00),
-('ORD-20260909-0001', 9, 1, 59.00),
-('ORD-20260909-0001', 10, 1, 45.00);
+('ORD-20260905-0001', 7, 1, 44700.00),
+('ORD-20260905-0001', 8, 1, 26700.00),
+('ORD-20260908-0001', 3, 1, 449700.00),
+('ORD-20260909-0001', 9, 1, 17700.00),
+('ORD-20260909-0001', 10, 1, 13500.00);

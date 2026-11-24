@@ -18,7 +18,7 @@ $customers = $db->query("SELECT user_id, full_name, email, phone FROM users WHER
 
 // Fetch Base Labor Fee Setting
 $feeStmt = $db->query("SELECT setting_value FROM system_settings WHERE setting_key = 'base_labor_fee'");
-$baseLaborFee = (float)($feeStmt->fetchColumn() ?: 45.00);
+$baseLaborFee = (float)($feeStmt->fetchColumn() ?: 13500.00);
 
 $error = '';
 
@@ -210,7 +210,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <input type="text" id="serial_number" name="serial_number" class="form-control" placeholder="e.g. SN-DELL-8849201" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="labor_fee">Base Diagnostic / Labor Fee ($)</label>
+                            <label class="form-label" for="labor_fee">Base Diagnostic / Labor Fee (Rs.)</label>
                             <input type="number" step="0.01" id="labor_fee" name="labor_fee" class="form-control" value="<?= $baseLaborFee ?>" required>
                         </div>
                     </div>

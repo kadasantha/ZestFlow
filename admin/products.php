@@ -29,6 +29,11 @@ function handle_product_image_upload(?array $file, ?string $existingPath, array 
     if (!in_array($ext, $allowedExt, true)) {
         return [$existingPath, 'Image must be JPG, PNG, GIF, or WEBP.'];
     }
+    // Check the actual file content, not just the name: a renamed non-image is rejected
+    $info = @getimagesize($file['tmp_name']);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) {
+        return [$existingPath, 'The uploaded file is not a valid image.'];
+    }
     $filename = 'p' . uniqid() . '.' . $ext;
     if (!move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $filename)) {
         return [$existingPath, 'Failed to save uploaded image.'];
@@ -55,6 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($sku) || empty($name) || empty($category) || empty($brand)) {
             $error = 'Please fill out SKU, name, category, and brand.';
+        } elseif ($price < 0 || $stock < 0) {
+            $error = 'Price and stock quantity cannot be negative.';
         } else {
             $existingImage = null;
             if ($productId > 0) {
@@ -230,7 +237,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                         <div class="grid grid-cols-2" style="gap: 0.75rem;">
                             <div class="form-group">
-                                <label class="form-label" for="price">Price ($) *</label>
+                                <label class="form-label" for="price">Price (Rs.) *</label>
                                 <input type="number" step="0.01" id="price" name="price" class="form-control" required value="<?= sanitize((string)($editProduct['price'] ?? '')) ?>">
                             </div>
                             <div class="form-group">

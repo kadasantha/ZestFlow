@@ -86,7 +86,10 @@ function render_flash_messages(): string {
     $html = '<div class="flash-messages-container" style="margin-bottom: 1.5rem;">';
     foreach ($messages as $msg) {
         $type = sanitize($msg['type']);
-        $text = sanitize($msg['message']);
+        // Escape everything, but without double-encoding values that callers already
+        // sanitized (so "&amp;" stays "&"), then re-allow only the <strong> emphasis tag.
+        $text = htmlspecialchars(trim($msg['message']), ENT_QUOTES, 'UTF-8', false);
+        $text = str_replace(['&lt;strong&gt;', '&lt;/strong&gt;'], ['<strong>', '</strong>'], $text);
         $icon = match($type) {
             'success' => icon('check-circle'),
             'danger'  => icon('x-circle'),
@@ -216,12 +219,13 @@ function is_active_route(string $route): string {
 }
 
 /**
- * Generate a unique reference ID in the app's PREFIX-YYYYMMDD-XXXX format
- * (e.g. JOB-20260914-A1B2, ORD-20260914-C3D4)
+ * Generate a unique reference ID in the app's PREFIX-YYYYMMDD-XXXXXX format
+ * (e.g. JOB-20260914-A1B2C3, ORD-20260914-C3D4E5). Six hex characters give
+ * 16.7M combinations per day, so same-day collisions are practically impossible.
  */
 function generate_reference_id(string $prefix): string {
     $datePrefix = strtoupper($prefix) . '-' . date('Ymd') . '-';
-    $randomSuffix = strtoupper(bin2hex(random_bytes(2)));
+    $randomSuffix = strtoupper(bin2hex(random_bytes(3)));
     return $datePrefix . $randomSuffix;
 }
 

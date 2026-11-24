@@ -66,6 +66,21 @@ function require_login(string $redirectMessage = "Please sign in to access this 
         set_flash_message('warning', $redirectMessage);
         redirect('/auth/login.php');
     }
+
+    // Re-validate the account on every protected request, so an admin deactivating
+    // (or deleting) a user takes effect immediately rather than at their next login.
+    require_once __DIR__ . '/../config/database.php';
+    $stmt = Database::getConnection()->prepare("SELECT role_id, is_active FROM users WHERE user_id = :id LIMIT 1");
+    $stmt->execute([':id' => $_SESSION['user_id']]);
+    $account = $stmt->fetch();
+
+    if (!$account || (int)$account['is_active'] !== 1) {
+        logout_user();
+        session_start();
+        set_flash_message('warning', 'Your account is no longer active. Please contact the store.');
+        redirect('/auth/login.php');
+    }
+    $_SESSION['role_id'] = (int)$account['role_id']; // keep role in sync if an admin changed it
 }
 
 /**

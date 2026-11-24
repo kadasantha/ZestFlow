@@ -1004,7 +1004,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 }
 
 /* ==========================================================================
-   5-Stage Repair Progress Tracker
+   6-Stage Repair Progress Tracker
    ========================================================================== */
 .repair-tracker {
   display: flex;
@@ -1017,8 +1017,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 .tracker-line {
   position: absolute;
   top: 19px;
-  left: 10%;
-  right: 10%;
+  left: 8.333%;
+  right: 8.333%;
   height: 3px;
   border-radius: 3px;
   background: var(--border);
@@ -1493,7 +1493,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 /* Process steps */
 .process-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
@@ -1523,11 +1523,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process-step { border-bottom: 1px solid var(--border); }
   .process-step:nth-child(2n) { border-right: none; }
+  .process-step:nth-last-child(-n+2) { border-bottom: none; }
 }
 
 @media (max-width: 560px) {
   .process-grid { grid-template-columns: minmax(0, 1fr); }
   .process-step { border-right: none; }
+  .process-step:nth-last-child(2) { border-bottom: 1px solid var(--border); }
 }
 
 /* Value / feature tiles */

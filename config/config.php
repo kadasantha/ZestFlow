@@ -62,7 +62,7 @@ define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
 // Default Currency & Localization
-define('CURRENCY_SYMBOL', '$');
+define('CURRENCY_SYMBOL', 'Rs. '); // Sri Lankan Rupees; amounts are stored in LKR
 define('DEFAULT_TIMEZONE', 'America/Los_Angeles');
 
 date_default_timezone_set(DEFAULT_TIMEZONE);

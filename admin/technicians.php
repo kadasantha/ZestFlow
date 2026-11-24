@@ -34,6 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please provide a valid email address.';
         } elseif ($userId === 0 && strlen($password) < 6) {
             $error = 'Password must be at least 6 characters for a new technician.';
+        } elseif ($rate < 0 || $rate > 100) {
+            $error = 'Commission rate must be between 0 and 100%.';
         } else {
             try {
                 $dupStmt = $db->prepare("SELECT user_id FROM users WHERE email = :email AND user_id != :id");

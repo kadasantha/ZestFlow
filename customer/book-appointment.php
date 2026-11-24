@@ -35,8 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($deviceType) || empty($deviceModel) || empty($issueDesc) || empty($aptDate) || empty($aptTime)) {
         $error = 'Please fill out all required appointment fields.';
-    } elseif ($aptDate < date('Y-m-d')) {
-        $error = 'Appointment date cannot be in the past.';
+    } elseif (!($slot = DateTime::createFromFormat('!Y-m-d H:i', $aptDate . ' ' . substr($aptTime, 0, 5)))
+              || $slot->format('Y-m-d') !== $aptDate) {
+        $error = 'Please choose a valid appointment date and time.';
+    } elseif ($slot < new DateTime()) {
+        $error = 'Appointment date and time cannot be in the past.';
     } else {
         // Count bookings for this date
         $countStmt = $db->prepare("SELECT COUNT(*) FROM appointments WHERE appointment_date = :date AND status != 'Cancelled'");

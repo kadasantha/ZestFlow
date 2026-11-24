@@ -16,18 +16,55 @@ const ORDER_STATUSES = ['Pending', 'Processing', 'Ready for Pickup', 'Shipped', 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_order') {
     require_csrf();
-    $orderId = $_POST['order_id'] ?? '';
-    $status  = $_POST['status'] ?? 'Pending';
+    $orderId = trim($_POST['order_id'] ?? '');
+    $status  = $_POST['status'] ?? '';
     $markPaid = isset($_POST['mark_paid']);
 
-    if ($markPaid) {
-        $stmt = $db->prepare("UPDATE orders SET status = :status, payment_status = 'Paid', paid_at = NOW() WHERE order_id = :id");
-    } else {
-        $stmt = $db->prepare("UPDATE orders SET status = :status WHERE order_id = :id");
+    if (!in_array($status, ORDER_STATUSES, true)) {
+        set_flash_message('danger', 'Invalid order status.');
+        redirect('/admin/orders.php');
     }
-    $stmt->execute([':status' => $status, ':id' => $orderId]);
 
-    set_flash_message('success', "Order <strong>$orderId</strong> updated.");
+    $db->beginTransaction();
+    try {
+        // Lock the order so a double-submit can't restock it twice
+        $lock = $db->prepare("SELECT status FROM orders WHERE order_id = :id FOR UPDATE");
+        $lock->execute([':id' => $orderId]);
+        $currentStatus = $lock->fetchColumn();
+
+        if ($currentStatus === false) {
+            throw new RuntimeException('Order not found.');
+        }
+        if ($currentStatus === 'Cancelled') {
+            throw new RuntimeException('Order ' . $orderId . ' is cancelled and can no longer be changed.');
+        }
+
+        // Cancelling returns the order's items to shop stock
+        if ($status === 'Cancelled') {
+            $db->prepare("
+                UPDATE products p
+                JOIN order_items oi ON oi.product_id = p.product_id
+                SET p.stock_quantity = p.stock_quantity + oi.quantity
+                WHERE oi.order_id = :id
+            ")->execute([':id' => $orderId]);
+        }
+
+        if ($markPaid && $status !== 'Cancelled') {
+            $stmt = $db->prepare("UPDATE orders SET status = :status, payment_status = 'Paid', paid_at = COALESCE(paid_at, NOW()) WHERE order_id = :id");
+        } else {
+            $stmt = $db->prepare("UPDATE orders SET status = :status WHERE order_id = :id");
+        }
+        $stmt->execute([':status' => $status, ':id' => $orderId]);
+        $db->commit();
+
+        set_flash_message('success', "Order <strong>" . sanitize($orderId) . "</strong> updated" . ($status === 'Cancelled' ? ' and its items returned to stock' : '') . '.');
+    } catch (PDOException $e) { // must precede RuntimeException: PDOException extends it
+        $db->rollBack();
+        set_flash_message('danger', 'Failed to update order: ' . $e->getMessage());
+    } catch (RuntimeException $e) {
+        $db->rollBack();
+        set_flash_message('warning', $e->getMessage());
+    }
     redirect('/admin/orders.php');
 }
 
@@ -71,7 +108,10 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td><?= get_order_status_badge($o['status']) ?></td>
                                 <td><?= get_invoice_status_badge($o['payment_status']) ?></td>
                                 <td>
-                                    <form action="<?= BASE_URL ?>/admin/orders.php" method="POST" style="display: flex; gap: 0.4rem; align-items: center;">
+                                    <?php if ($o['status'] === 'Cancelled'): ?>
+                                        <span style="font-size: 0.8125rem; color: var(--text-muted);">Closed</span>
+                                    <?php else: ?>
+                                    <form action="<?= BASE_URL ?>/admin/orders.php" method="POST" style="display: flex; gap: 0.4rem; align-items: center;" onsubmit="return this.status.value !== 'Cancelled' || confirm('Cancel this order? Its items will be returned to stock and the order can no longer be changed.');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="update_order">
                                         <input type="hidden" name="order_id" value="<?= sanitize($o['order_id']) ?>">
@@ -87,6 +127,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <?php endif; ?>
                                         <button type="submit" class="btn btn-secondary btn-sm">Save</button>
                                     </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -3,6 +3,13 @@
  * ZestFlow - Database & Environment Health Check Diagnostic Tool
  */
 
+// Diagnostic page: only reachable from the server itself. It must not require a login
+// (it exists to debug a broken database), so restrict it by origin instead.
+if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+    http_response_code(404);
+    exit('Not found.');
+}
+
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/helpers.php';

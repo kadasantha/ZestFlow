@@ -1,5 +1,5 @@
 /**
- * ZestFlow - Interactive 5-Stage Repair Progress Tracker Helper
+ * ZestFlow - Interactive 6-Stage Repair Progress Tracker Helper
  */
 
 const REPAIR_STAGES = [
@@ -24,7 +24,7 @@ function updateTrackerUI(containerElement, currentStatus) {
   if (currentIndex === -1) currentIndex = 0;
 
   // Calculate percentage width for progress line
-  const totalStages = 5; // 5 visible primary checkpoints
+  const totalStages = 6; // 6 visible checkpoints
   const clampedIndex = Math.min(currentIndex, totalStages - 1);
   const percentage = (clampedIndex / (totalStages - 1)) * 100;
 

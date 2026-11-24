@@ -139,11 +139,11 @@ require_once __DIR__ . '/../includes/header.php';
 
                         <div class="grid grid-cols-2" style="gap: 0.75rem;">
                             <div class="form-group">
-                                <label class="form-label" for="cost_price">Cost ($)</label>
+                                <label class="form-label" for="cost_price">Cost (Rs.)</label>
                                 <input type="number" step="0.01" id="cost_price" name="cost_price" class="form-control" required placeholder="0.00">
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="selling_price">Selling ($)</label>
+                                <label class="form-label" for="selling_price">Selling (Rs.)</label>
                                 <input type="number" step="0.01" id="selling_price" name="selling_price" class="form-control" required placeholder="0.00">
                             </div>
                         </div>

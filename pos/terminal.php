@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $ids = array_map('intval', array_keys($_SESSION['pos_cart']));
             $placeholders = implode(',', array_fill(0, count($ids), '?'));
-            $stmt = $db->prepare("SELECT * FROM products WHERE product_id IN ($placeholders)");
+            $stmt = $db->prepare("SELECT * FROM products WHERE product_id IN ($placeholders) AND is_active = 1");
             $stmt->execute($ids);
             $lineProducts = $stmt->fetchAll();
 
@@ -83,21 +83,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
 
                     $insertItem = $db->prepare("INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (:order_id, :pid, :qty, :price)");
-                    $decrementStock = $db->prepare("UPDATE products SET stock_quantity = stock_quantity - :qty WHERE product_id = :id");
+                    // Guarded decrement: never sells stock that an online order just took
+                    $decrementStock = $db->prepare("UPDATE products SET stock_quantity = stock_quantity - :qty WHERE product_id = :id AND stock_quantity >= :qty_check");
 
                     foreach ($lineProducts as $p) {
                         $qty = $_SESSION['pos_cart'][$p['product_id']];
                         $insertItem->execute([':order_id' => $orderId, ':pid' => $p['product_id'], ':qty' => $qty, ':price' => $p['price']]);
-                        $decrementStock->execute([':qty' => $qty, ':id' => $p['product_id']]);
+                        $decrementStock->execute([':qty' => $qty, ':id' => $p['product_id'], ':qty_check' => $qty]);
+                        if ($decrementStock->rowCount() === 0) {
+                            throw new RuntimeException('Insufficient stock for: ' . $p['name'] . ' (it was just sold elsewhere).');
+                        }
                     }
 
                     $db->commit();
                     $_SESSION['pos_cart'] = [];
                     set_flash_message('success', "Sale completed! Receipt: <strong>$orderId</strong> &mdash; Total " . format_currency($subtotal));
                     redirect('/pos/terminal.php?mode=shop');
-                } catch (PDOException $e) {
+                } catch (PDOException $e) { // must precede RuntimeException: PDOException extends it
                     $db->rollBack();
                     $error = 'Failed to complete sale: ' . $e->getMessage();
+                } catch (RuntimeException $e) {
+                    $db->rollBack();
+                    $error = $e->getMessage();
                 }
             }
         }

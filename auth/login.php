@@ -17,6 +17,10 @@ if (is_logged_in()) {
 $error = '';
 $email = '';
 
+// Optional post-login destination. Only known internal targets are accepted (no open redirect).
+$redirectKey = (string)($_POST['redirect'] ?? $_GET['redirect'] ?? '');
+$redirectTargets = ['checkout' => ['/shop/checkout.php', ROLE_CUSTOMER]];
+
 // Handle POST Login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
@@ -43,7 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Successful Login
                 login_user($user);
                 set_flash_message('success', "Welcome back, " . htmlspecialchars($user['full_name']) . "!");
-                redirect(get_role_dashboard_url($user['role_id']));
+                [$targetPath, $targetRole] = $redirectTargets[$redirectKey] ?? [null, null];
+                redirect($targetPath !== null && (int)$user['role_id'] === $targetRole
+                    ? $targetPath
+                    : get_role_dashboard_url($user['role_id']));
             } else {
                 $error = 'Invalid email or password. Please try again.';
             }
@@ -77,6 +84,9 @@ require_once __DIR__ . '/../includes/header.php';
         <?php endif; ?>
 
         <form action="<?= BASE_URL ?>/auth/login.php" method="POST">
+            <?php if (isset($redirectTargets[$redirectKey])): ?>
+                <input type="hidden" name="redirect" value="<?= sanitize($redirectKey) ?>">
+            <?php endif; ?>
             <?= csrf_field() ?>
 
             <div class="form-group">

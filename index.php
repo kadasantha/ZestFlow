@@ -38,16 +38,17 @@ if (!empty($searchQuery)) {
 
 $featuredProducts = Database::getConnection()->query("SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC LIMIT 4")->fetchAll();
 
-// Icon + short label for each of the 5 visible tracker stages
+// Icon + short label for each of the 6 visible tracker stages
 $stageSteps = [
     ['inbox',          'Received'],
     ['activity',       'Diagnostic'],
     ['clipboard-list', 'Approval'],
     ['settings',       'In-Repair'],
     ['check-circle',   'Ready'],
+    ['shield-check',   'Completed'],
 ];
 
-$pageTitle = "Hardware Sales & 5-Stage Repair Tracking";
+$pageTitle = "Hardware Sales & 6-Stage Repair Tracking";
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -79,7 +80,7 @@ $heroSlides = [
         'image'   => 'hero-tracking.webp',
         'eyebrow' => 'Live repair tracking',
         'title'   => 'Follow your repair <span class="text-brand">from intake to pickup.</span>',
-        'text'    => 'Every job moves through five visible stages. Check the status any time with your Job ID.',
+        'text'    => 'Every job moves through six visible stages. Check the status any time with your Job ID.',
         'ctas'    => [
             ['Track a Repair', '#tracker', 'btn-primary', 'search'],
             ['Book a Repair', $bookUrl, 'btn-secondary', null],
@@ -179,13 +180,14 @@ $heroSlides = [
             <!-- Searched Job Result Card -->
             <?php if ($searchedJob): ?>
                 <?php
-                    $stages = ['Received', 'Diagnostic', 'Awaiting Approval', 'In-Repair', 'Ready for Pickup'];
+                    $stages = ['Received', 'Diagnostic', 'Awaiting Approval', 'In-Repair', 'Ready for Pickup', 'Completed'];
+                    $lastStage = count($stages) - 1;
                     $currentStatus = $searchedJob['status'];
                     $currentIndex = array_search($currentStatus, $stages);
                     if ($currentIndex === false) {
-                        $currentIndex = ($currentStatus === 'Completed') ? 5 : 0;
+                        $currentIndex = 0; // Cancelled
                     }
-                    $progressPct = min(100, max(0, ($currentIndex / 4) * 100));
+                    $progressPct = min(100, max(0, ($currentIndex / $lastStage) * 100));
                 ?>
                 <div class="job-result">
                     <div class="job-result-head">
@@ -200,7 +202,7 @@ $heroSlides = [
                     </div>
 
                     <div class="job-result-body">
-                        <!-- 5-Stage Tracker Visualizer (final stage only ever shows as completed) -->
+                        <!-- 6-Stage Tracker Visualizer (final stage only ever shows as completed) -->
                         <div class="repair-tracker">
                             <div class="tracker-line">
                                 <div class="tracker-line-progress" style="width: <?= $progressPct ?>%;"></div>
@@ -208,7 +210,7 @@ $heroSlides = [
                             <?php foreach ($stageSteps as $i => [$stepIcon, $stepLabel]): ?>
                                 <?php
                                     $stepState = '';
-                                    if ($currentIndex > $i || ($i === 4 && $currentIndex >= 4)) {
+                                    if ($currentIndex > $i || ($i === $lastStage && $currentIndex >= $lastStage)) {
                                         $stepState = 'completed';
                                     } elseif ($currentIndex === $i) {
                                         $stepState = 'active';
@@ -220,6 +222,13 @@ $heroSlides = [
                                 </div>
                             <?php endforeach; ?>
                         </div>
+
+                        <?php if ($currentStatus === 'Awaiting Approval' && !(int)$searchedJob['customer_approved']): ?>
+                            <div class="alert alert-info">
+                                <span class="alert-icon"><?= icon('info') ?></span>
+                                <span class="alert-text">Your quote is ready. <a href="<?= BASE_URL ?>/customer/dashboard.php"><strong>Log in to your customer portal</strong></a> to approve or reject it.</span>
+                            </div>
+                        <?php endif; ?>
 
                         <!-- Job Diagnostic & Quote Information -->
                         <div class="grid grid-cols-2" style="gap: 1rem;">
@@ -256,7 +265,7 @@ $heroSlides = [
     <div class="container">
         <div class="section-head">
             <span class="eyebrow">Standard Operating Procedure</span>
-            <h2>The 5-stage repair workflow</h2>
+            <h2>The 6-stage repair workflow</h2>
             <p>Every device that enters the workshop passes the same documented quality checkpoints, and you can see each one.</p>
         </div>
 
@@ -267,6 +276,7 @@ $heroSlides = [
             ['clipboard-list', 'Quote Approval',   'Itemised parts and labour quote sent to you for approval before work begins.'],
             ['settings',       'In-Repair',        'OEM replacement parts installed, ultrasonic cleaning and micro-soldering.'],
             ['check-circle',   'Ready for Pickup', 'Final QA benchmark, invoice generated and customer notified.'],
+            ['shield-check',   'Completed',        'Device handed back, payment settled and the job closed under warranty.'],
         ];
         ?>
         <div class="process-grid">

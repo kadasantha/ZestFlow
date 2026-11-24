@@ -15,8 +15,13 @@ $db = Database::getConnection();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'process_payout') {
     require_csrf();
     $payoutId = (int)($_POST['payout_id'] ?? 0);
-    $newStatus = $_POST['status'] ?? 'Pending';
+    $newStatus = $_POST['status'] ?? '';
     $notes = trim($_POST['admin_notes'] ?? '');
+
+    if (!in_array($newStatus, ['Pending', 'Approved', 'Paid', 'Rejected'], true)) {
+        set_flash_message('danger', 'Invalid payout status.');
+        redirect('/admin/payouts.php');
+    }
 
     $stmt = $db->prepare("UPDATE payout_requests SET status = :status, admin_notes = :notes, processed_at = NOW() WHERE payout_id = :id");
     $stmt->execute([':status' => $newStatus, ':notes' => $notes, ':id' => $payoutId]);
