@@ -31,6 +31,14 @@ $users = $db->query("
     ORDER BY u.role_id ASC, u.created_at DESC
 ")->fetchAll();
 
+$userCounts = $db->query("
+    SELECT
+        SUM(CASE WHEN role_id = " . ROLE_ADMIN . " THEN 1 ELSE 0 END) AS super_admins,
+        SUM(CASE WHEN role_id = " . ROLE_TECHNICIAN . " THEN 1 ELSE 0 END) AS technicians,
+        SUM(CASE WHEN role_id = " . ROLE_CUSTOMER . " THEN 1 ELSE 0 END) AS customers
+    FROM users
+")->fetch();
+
 $pageTitle = "Users & Staff Directory";
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -40,6 +48,30 @@ require_once __DIR__ . '/../includes/header.php';
 
     <main class="main-content">
         <?= render_flash_messages() ?>
+
+        <div class="grid grid-cols-3" style="margin-bottom: 1.5rem;">
+            <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-danger); background: var(--status-danger-bg);"><?= icon('shield') ?></div>
+                <div class="stat-info">
+                    <h4>Super Admins</h4>
+                    <div class="stat-value"><?= number_format((int)$userCounts['super_admins']) ?></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-warning); background: var(--status-warning-bg);"><?= icon('wrench') ?></div>
+                <div class="stat-info">
+                    <h4>Technicians</h4>
+                    <div class="stat-value"><?= number_format((int)$userCounts['technicians']) ?></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-info); background: var(--status-info-bg);"><?= icon('users') ?></div>
+                <div class="stat-info">
+                    <h4>Customers</h4>
+                    <div class="stat-value"><?= number_format((int)$userCounts['customers']) ?></div>
+                </div>
+            </div>
+        </div>
 
         <div class="card">
             <div class="card-header">

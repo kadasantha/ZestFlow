@@ -15,6 +15,7 @@ $db = Database::getConnection();
 // 1. KPI Queries
 $totalRevenue = (float)$db->query("SELECT COALESCE(SUM(total_amount), 0) FROM invoices WHERE payment_status = 'Paid'")->fetchColumn();
 $activeJobsCount = (int)$db->query("SELECT COUNT(*) FROM job_cards WHERE status NOT IN ('Completed', 'Cancelled')")->fetchColumn();
+$activeCustomersCount = (int)$db->query("SELECT COUNT(*) FROM users WHERE role_id = " . ROLE_CUSTOMER . " AND is_active = 1")->fetchColumn();
 $pendingAppointments = (int)$db->query("SELECT COUNT(*) FROM appointments WHERE status = 'Pending'")->fetchColumn();
 $lowStockCount = (int)$db->query("SELECT COUNT(*) FROM inventory WHERE quantity <= min_threshold")->fetchColumn();
 $shopRevenue = (float)$db->query("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status = 'Paid'")->fetchColumn();
@@ -122,6 +123,13 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="stat-info">
                     <h4>Pending Payout Requests</h4>
                     <div class="stat-value"><?= number_format($pendingPayouts) ?></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon-wrapper" style="color: var(--status-info); background: var(--status-info-bg);"><?= icon('users') ?></div>
+                <div class="stat-info">
+                    <h4>Active Customers</h4>
+                    <div class="stat-value"><?= number_format($activeCustomersCount) ?></div>
                 </div>
             </div>
         </div>
