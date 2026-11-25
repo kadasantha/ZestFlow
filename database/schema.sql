@@ -400,16 +400,16 @@ INSERT INTO `invoices` (`invoice_id`, `invoice_number`, `job_id`, `customer_id`,
 
 -- 9. Insert Shop Catalog Products
 INSERT INTO `products` (`product_id`, `sku`, `name`, `category`, `brand`, `description`, `price`, `stock_quantity`, `image_path`, `is_active`) VALUES
-(1, 'LAP-ZF-PRO14', 'ZestBook Pro 14" (Core i7, 16GB RAM, 512GB SSD)', 'Laptop', 'ZestFlow', 'A slim 14-inch aluminum-body laptop built for everyday productivity, with a crisp FHD IPS display and all-day battery life.', 329700.00, 12, 'products/laptop.jpg', 1),
-(2, 'LAP-DELL-XPS13', 'Dell XPS 13 Plus (Core i5, 16GB RAM, 512GB SSD)', 'Laptop', 'Dell', 'Compact premium ultrabook with a InfinityEdge display and a seamless glass haptic trackpad.', 389700.00, 8, 'products/laptop.jpg', 1),
-(3, 'LAP-ASUS-ROG16', 'ASUS ROG Strix G16 Gaming Laptop (RTX 4060)', 'Laptop', 'ASUS', '16-inch 165Hz gaming laptop with RTX 4060 graphics and advanced cooling for competitive frame rates.', 449700.00, 6, 'products/laptop.jpg', 1),
-(4, 'DSK-ZF-BUILD01', 'ZestFlow Builder Desktop (Ryzen 5, RTX 3060, 16GB)', 'Desktop', 'ZestFlow', 'Pre-built gaming & creator desktop tower, upgrade-ready with tool-free side panel access.', 299700.00, 5, 'products/desktop.jpg', 1),
-(5, 'DSK-CUSTOM-WS01', 'Custom Workstation Tower (Core i9, 32GB, RTX 4070)', 'Desktop', 'Custom Build', 'High-performance workstation tower for 3D rendering, video editing, and heavy multitasking.', 659700.00, 3, 'products/desktop.jpg', 1),
-(6, 'MON-LG-27QHD', '27" QHD 165Hz Gaming Monitor', 'Monitor', 'LG', 'IPS panel with 1ms response time, HDR10 support, and adjustable ergonomic stand.', 74700.00, 20, 'products/monitor.jpg', 1),
-(7, 'STO-SSNG-980P2T', 'Samsung 980 Pro 2TB NVMe PCIe 4.0 SSD', 'Storage', 'Samsung', 'Blazing-fast NVMe storage upgrade for laptops and desktops, up to 7000MB/s read speeds.', 44700.00, 30, 'products/storage.jpg', 1),
-(8, 'RAM-CORS-32DDR5', 'Corsair Vengeance 32GB (2x16GB) DDR5 5600MHz Kit', 'RAM', 'Corsair', 'High-speed DDR5 memory kit for modern desktop platforms, plug-and-play with XMP profiles.', 26700.00, 25, 'products/ram.jpg', 1),
-(9, 'ACC-LOGI-COMBO', 'Mechanical RGB Keyboard & Mouse Combo', 'Accessory', 'Logitech', 'Hot-swappable mechanical keyboard paired with a lightweight 16000 DPI RGB gaming mouse.', 17700.00, 40, 'products/accessory.jpg', 1),
-(10, 'ACC-ANKER-DOCK', 'USB-C 10-in-1 Docking Station', 'Accessory', 'Anker', 'Expand any laptop with HDMI, Ethernet, SD card reader, and 100W Power Delivery pass-through.', 13500.00, 35, 'products/accessory.jpg', 1);
+(1, 'LAP-ZF-PRO14', 'ZestBook Pro 14" (Core i7, 16GB RAM, 512GB SSD)', 'Laptop', 'ZestFlow', 'A slim 14-inch aluminum-body laptop built for everyday productivity, with a crisp FHD IPS display and all-day battery life.', 299900.00, 12, 'products/laptop.jpg', 1),
+(2, 'LAP-DELL-XPS13', 'Dell XPS 13 Plus (Core i5, 16GB RAM, 512GB SSD)', 'Laptop', 'Dell', 'Compact premium ultrabook with a InfinityEdge display and a seamless glass haptic trackpad.', 449900.00, 8, 'products/laptop.jpg', 1),
+(3, 'LAP-ASUS-ROG16', 'ASUS ROG Strix G16 Gaming Laptop (RTX 4060)', 'Laptop', 'ASUS', '16-inch 165Hz gaming laptop with RTX 4060 graphics and advanced cooling for competitive frame rates.', 449900.00, 6, 'products/laptop.jpg', 1),
+(4, 'DSK-ZF-BUILD01', 'ZestFlow Builder Desktop (Ryzen 5, RTX 3060, 16GB)', 'Desktop', 'ZestFlow', 'Pre-built gaming & creator desktop tower, upgrade-ready with tool-free side panel access.', 299900.00, 5, 'products/desktop.jpg', 1),
+(5, 'DSK-CUSTOM-WS01', 'Custom Workstation Tower (Core i9, 32GB, RTX 4070)', 'Desktop', 'Custom Build', 'High-performance workstation tower for 3D rendering, video editing, and heavy multitasking.', 849900.00, 3, 'products/desktop.jpg', 1),
+(6, 'MON-LG-27QHD', '27" QHD 165Hz Gaming Monitor', 'Monitor', 'LG', 'IPS panel with 1ms response time, HDR10 support, and adjustable ergonomic stand.', 59900.00, 20, 'products/monitor.jpg', 1),
+(7, 'STO-SSNG-980P2T', 'Samsung 980 Pro 2TB NVMe PCIe 4.0 SSD', 'Storage', 'Samsung', 'Blazing-fast NVMe storage upgrade for laptops and desktops, up to 7000MB/s read speeds.', 69900.00, 30, 'products/storage.jpg', 1),
+(8, 'RAM-CORS-32DDR5', 'Corsair Vengeance 32GB (2x16GB) DDR5 5600MHz Kit', 'RAM', 'Corsair', 'High-speed DDR5 memory kit for modern desktop platforms, plug-and-play with XMP profiles.', 54900.00, 25, 'products/ram.jpg', 1),
+(9, 'ACC-LOGI-COMBO', 'Mechanical RGB Keyboard & Mouse Combo', 'Accessory', 'Logitech', 'Hot-swappable mechanical keyboard paired with a lightweight 16000 DPI RGB gaming mouse.', 7900.00, 40, 'products/accessory.jpg', 1),
+(10, 'ACC-ANKER-DOCK', 'USB-C 10-in-1 Docking Station', 'Accessory', 'Anker', 'Expand any laptop with HDMI, Ethernet, SD card reader, and 100W Power Delivery pass-through.', 14900.00, 35, 'products/accessory.jpg', 1);
 
 -- 10. Insert Sample Shop Orders (Online + POS channels)
 INSERT INTO `orders` (`order_id`, `customer_id`, `channel`, `fulfillment_type`, `shipping_address`, `subtotal`, `tax_amount`, `discount_amount`, `total_amount`, `status`, `payment_status`, `payment_method`, `paid_at`, `notes`) VALUES
