@@ -13,6 +13,8 @@ require_role(ROLE_CUSTOMER, "Please sign in as a customer to book an appointment
 $user = current_user();
 $db = Database::getConnection();
 
+const APPOINTMENT_TIME_SLOTS = ['09:00:00', '10:30:00', '12:00:00', '14:00:00', '15:30:00', '17:00:00'];
+
 $error = '';
 $deviceType = '';
 $deviceModel = '';
@@ -35,6 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($deviceType) || empty($deviceModel) || empty($issueDesc) || empty($aptDate) || empty($aptTime)) {
         $error = 'Please fill out all required appointment fields.';
+    } elseif (!in_array($aptTime, APPOINTMENT_TIME_SLOTS, true)) {
+        $error = 'Please choose one of the available appointment time slots.';
     } elseif (!($slot = DateTime::createFromFormat('!Y-m-d H:i', $aptDate . ' ' . substr($aptTime, 0, 5)))
               || $slot->format('Y-m-d') !== $aptDate) {
         $error = 'Please choose a valid appointment date and time.';
@@ -127,12 +131,11 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="form-group">
                             <label class="form-label" for="appointment_time">Preferred Time Slot *</label>
                             <select id="appointment_time" name="appointment_time" class="form-control" required>
-                                <option value="09:00:00">09:00 AM</option>
-                                <option value="10:30:00">10:30 AM</option>
-                                <option value="12:00:00">12:00 PM</option>
-                                <option value="14:00:00">02:00 PM</option>
-                                <option value="15:30:00">03:30 PM</option>
-                                <option value="17:00:00">05:00 PM</option>
+                                <?php foreach (APPOINTMENT_TIME_SLOTS as $timeSlot): ?>
+                                    <option value="<?= $timeSlot ?>" <?= $aptTime === $timeSlot ? 'selected' : '' ?>>
+                                        <?= date('h:i A', strtotime($timeSlot)) ?>
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                     </div>
